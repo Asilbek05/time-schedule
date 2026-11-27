@@ -32,7 +32,7 @@ final class ScheduleStore: ObservableObject {
         updateFocusTimer()
         minuteTimer = makeTimer(interval: 60) { store in
             store.tick()
-            if store.schedule.reminders { store.syncNotifications() }
+            if store.schedule.isActive(.reminders) { store.syncNotifications() }
         }
         syncNotifications()
     }
@@ -48,10 +48,11 @@ final class ScheduleStore: ObservableObject {
         }
     }
 
-    func toggleCompletion(of block: TimeBlock) {
-        var editedBlock = block
-        editedBlock.isComplete.toggle()
-        save(editedBlock)
+    func toggleCompletion(of occurrence: BlockOccurrence) {
+        updateSchedule { schedule in
+            guard let index = schedule.blocks.firstIndex(where: { $0.id == occurrence.id }) else { return }
+            schedule.blocks[index].toggleCompletion(on: occurrence.start, calendar: .current)
+        }
     }
 
     @discardableResult
@@ -59,12 +60,14 @@ final class ScheduleStore: ObservableObject {
         updateSchedule { $0.blocks.removeAll { $0.id == block.id } }
     }
 
-    func startFocus(for block: TimeBlock? = nil) {
+    func startFocus(for block: BlockOccurrence? = nil) {
         tick()
-        guard schedule.focus?.isFinished != false else { return }
+        guard schedule.isActive(.focus), schedule.focus?.isFinished != false else { return }
         let startedAt = now
         updateSchedule { schedule in
-            let currentBlock = schedule.blocks(on: startedAt).first { $0.isActive(at: startedAt) }
+            let currentBlock = schedule.isActive(.planner)
+                ? schedule.occurrences(on: startedAt).first { $0.isActive(at: startedAt) }
+                : nil
             schedule.focus = FocusSession(
                 title: block?.title ?? currentBlock?.title ?? "Focus session",
                 minutes: schedule.focusMinutes, now: startedAt
@@ -77,6 +80,7 @@ final class ScheduleStore: ObservableObject {
     }
 
     func toggleFocusPause() {
+        guard schedule.isActive(.focus) else { return }
         updateSchedule { $0.focus?.togglePause(at: Date()) }
     }
 
@@ -84,7 +88,23 @@ final class ScheduleStore: ObservableObject {
         updateSchedule { $0.focus = nil }
     }
 
-    func setReminders(_ enabled: Bool) {
+    func setEnabled(_ enabled: Bool) {
+        updateSchedule { $0.changePreferences(at: Date()) { $0.enabled = enabled } }
+    }
+
+    func setModule(_ module: DaylineModule, enabled: Bool) {
+        switch module {
+        case .planner: updateSchedule { $0.changePreferences(at: Date()) { $0.planner = enabled } }
+        case .focus: updateSchedule { $0.changePreferences(at: Date()) { $0.focus = enabled } }
+        case .reminders: setReminders(enabled)
+        }
+    }
+
+    func setReminderLead(_ lead: ReminderLead) {
+        updateSchedule { $0.preferences.reminderLead = lead }
+    }
+
+    private func setReminders(_ enabled: Bool) {
         guard !isChangingReminders else { return }
         if !enabled {
             updateSchedule { $0.reminders = false }
@@ -141,7 +161,7 @@ final class ScheduleStore: ObservableObject {
 
     private func updateFocusTimer() {
         let isRunning: Bool
-        if let focus = schedule.focus, case .running = focus.status {
+        if schedule.isActive(.focus), let focus = schedule.focus, case .running = focus.status {
             isRunning = true
         } else {
             isRunning = false
@@ -189,6 +209,7 @@ final class ScheduleStore: ObservableObject {
         let existingTitles = Dictionary(uniqueKeysWithValues: existing.map { ($0.identifier, $0.content.title) })
 
         for reminder in reminders where existingTitles[reminder.id] != reminder.title {
+            guard !needsNotificationSync else { return }
             let delay = reminder.date.timeIntervalSinceNow
             guard delay >= 1 else { continue }
             let content = UNMutableNotificationContent()
@@ -205,16 +226,24 @@ final class ScheduleStore: ObservableObject {
     }
 
     private func desiredReminders(at date: Date) -> [Reminder] {
-        guard schedule.reminders, authorization == .authorized || authorization == .provisional else { return [] }
-        var reminders = schedule.blocks
-            .filter { !$0.isComplete && $0.start > date }
-            .sorted { $0.start < $1.start }
-            .prefix(48)
-            .map { block in
-                Reminder(id: "vaqt-block-\(block.id)-\(block.start.timeIntervalSince1970)",
-                         date: block.start, title: block.title, body: "Your scheduled time block has started.")
+        guard schedule.isActive(.reminders), authorization == .authorized || authorization == .provisional else { return [] }
+        var reminders: [Reminder] = []
+        if schedule.isActive(.planner) {
+            let lead = schedule.preferences.reminderLead
+            for occurrence in schedule.upcomingOccurrences(after: date) {
+                let delivery = lead.fireDate(for: occurrence.start)
+                guard delivery > date else { continue }
+                let body = lead == .atStart
+                    ? "Your scheduled time block has started."
+                    : "Your time block starts in \(lead.rawValue) minutes."
+                reminders.append(Reminder(
+                    id: "vaqt-block-\(occurrence.id)-\(occurrence.start.timeIntervalSince1970)-\(lead.rawValue)",
+                    date: delivery, title: occurrence.title, body: body
+                ))
+                if reminders.count == 48 { break }
             }
-        if let focus = schedule.focus, case let .running(until) = focus.status, until > date {
+        }
+        if schedule.isActive(.focus), let focus = schedule.focus, case let .running(until) = focus.status, until > date {
             reminders.append(Reminder(id: "vaqt-focus-\(focus.id)-\(until.timeIntervalSince1970)",
                                       date: until, title: "Focus complete", body: focus.title))
         }
