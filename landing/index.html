@@ -3,150 +3,470 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Dayline is a modular macOS menu bar app for weekly planning, focus sessions, and reminders.">
-  <meta name="theme-color" content="#f4f7f3">
   <title>Dayline — Your day, in sight</title>
+  <meta name="description" content="Dayline is a native macOS menu bar app for weekly planning, focus sessions, screenshot tasks, and local reminders.">
+  <meta name="theme-color" content="#050d0c">
+  <meta property="og:title" content="Dayline — Your day, in sight">
+  <meta property="og:description" content="Plan the week, protect time to focus, and turn any part of your screen into a task — right from the Mac menu bar.">
+  <meta property="og:image" content="assets/coast.jpg">
+  <meta property="og:type" content="website">
   <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js")</script>
   <script src="demo.js" defer></script>
 </head>
 <body id="top">
-  <header class="site-header">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.5M7 10.5l5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-viewfinder" viewBox="0 0 24 24"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><circle cx="12" cy="12" r="2.6"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="7.8"/><path d="M12 9.2v4.2l2.6 1.6M9.5 2.8h5"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.8"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 16.5v-5.3a5.8 5.8 0 0 1 11.6 0v5.3l1.6 2H4.6z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11.5V10a4 4 0 0 1 4-4h12M7 21l-3-3 3-3M20 12.5V14a4 4 0 0 1-4 4H4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+      <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2.6"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3.5 12.5h17"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 18.5V6a2.5 2.5 0 0 1 2.5-2.5H19v13H7.5A2.5 2.5 0 0 0 5 19a2.5 2.5 0 0 0 2.5 2.5H19"/></symbol>
+      <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0"/></symbol>
+      <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4.5 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 10.5h1.2a2.5 2.5 0 0 1 0 5h-1.6M8.5 3.5v2.5M12.5 3.5v2.5"/></symbol>
+      <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8"/></symbol>
+      <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8"/><path d="M12 4.2a7.8 7.8 0 0 0 0 15.6z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="currentColor" stroke="none"/><path d="M8.3 12.4l2.4 2.4 5-5.4" stroke="#07201b" stroke-width="2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4A.8.8 0 0 0 8 5.6z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+      <symbol id="i-filter" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M8 9.5h8M9.5 12.5h5M11 15.5h2"/></symbol>
+      <symbol id="i-filter-fill" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="currentColor" stroke="none"/><path d="M8 9.5h8M9.5 12.5h5M11 15.5h2" stroke="#07201b"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8M7.2 6.6a7 7 0 1 0 9.6 0"/></symbol>
+      <symbol id="i-pause-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M10 9v6M14 9v6"/></symbol>
+      <symbol id="i-tray" viewBox="0 0 24 24"><path d="M3.5 13l2.4-6.6A2 2 0 0 1 7.8 5h8.4a2 2 0 0 1 1.9 1.4l2.4 6.6v4.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M3.5 13h4.8l1.4 2.4h4.6l1.4-2.4h4.8"/></symbol>
+      <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="16" rx="2.4"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 12a2 2 0 0 0 2 1.8h5.2a2 2 0 0 0 2-1.8l.9-12"/></symbol>
+      <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M13.5 6.5L19 12l-5.5 5.5"/></symbol>
+      <symbol id="i-arrow-d" viewBox="0 0 24 24"><path d="M12 5v14M6.5 13.5L12 19l5.5-5.5"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.8 9.2a13.5 13.5 0 0 1 18.4 0M5.8 12.6a9 9 0 0 1 12.4 0M8.9 15.9a4.5 4.5 0 0 1 6.2 0"/><circle cx="12" cy="19" r=".9" fill="currentColor"/></symbol>
+      <symbol id="i-battery" viewBox="0 0 26 24"><rect x="2" y="7" width="19" height="10" rx="3"/><rect x="4" y="9" width="12.5" height="6" rx="1.4" fill="currentColor" stroke="none"/><path d="M23.5 10.5v3"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6"/><path d="M15.3 15.3L20 20"/></symbol>
+      <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.4"/><path d="M9.5 3.5v3M14.5 3.5v3M9.5 17.5v3M14.5 17.5v3M3.5 9.5h3M3.5 14.5h3M17.5 9.5h3M17.5 14.5h3"/></symbol>
+      <symbol id="i-menubar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M3 9h18M15 6.8h3"/></symbol>
+      <symbol id="i-user-off" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.5a7.2 7.2 0 0 1 14.4 0M4 4l16 16"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.6"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.6-4.4 3.4 3 3.2-2.8L20 17"/></symbol>
+      <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M12 3v7M12 14v7M3 12h7M14 12h7"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>Dayline</a>
-      <nav aria-label="Main navigation">
-        <a href="#preview">Preview</a>
+      <a class="brand" href="#top" aria-label="Dayline home">
+        <img src="assets/icon.png" alt="" width="30" height="30">
+        <span>Dayline</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#day">Your day</a>
+        <a href="#shortcuts">Shortcuts</a>
         <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
       </nav>
-      <a class="button button-outline" href="Dayline.dmg" download>
-        <i class="download-icon" aria-hidden="true"></i> Download
+      <a class="btn btn-sm btn-glass" href="Dayline.dmg" download>
+        <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Download
       </a>
     </div>
   </header>
 
-  <main>
-    <section class="shell hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <h1 id="hero-title">Your day, <em>in sight.</em></h1>
-        <p>Plan your week and protect time to focus, right from your Mac menu bar.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="Dayline.dmg" download>
-            <i class="download-icon" aria-hidden="true"></i> Download for Mac
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-sky" aria-hidden="true"></div>
+      <div class="shell hero-copy">
+        <a class="eyebrow" href="#features" data-reveal>
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Native macOS menu bar app
+          <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+        </a>
+        <h1 id="hero-title" data-reveal>Your day,<br><em>in sight.</em></h1>
+        <p class="lede" data-reveal>Plan the week, protect time to focus, and turn any part of your screen into a task — one click away in the menu bar.</p>
+        <div class="hero-cta" data-reveal>
+          <a class="btn btn-primary" href="Dayline.dmg" download>
+            <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Download for Mac
           </a>
-          <span class="requirements">macOS 14+ · Apple Silicon and Intel</span>
-          <a href="#install" class="file-preview-help" data-local-note hidden>Installing from a local preview?</a>
+          <a class="btn btn-ghost" href="#preview">
+            Try the live demo <svg class="ic" aria-hidden="true"><use href="#i-arrow-d"/></svg>
+          </a>
         </div>
+        <p class="hero-meta" data-reveal>macOS 14 or later <span aria-hidden="true">·</span> Apple Silicon &amp; Intel <span aria-hidden="true">·</span> No account</p>
+        <a href="#install" class="local-help" data-local-note hidden>Opened this page from Finder? See install steps.</a>
       </div>
 
-      <section class="desktop" id="preview" aria-label="Interactive Dayline preview">
-        <div class="desktop-bar">
-          <span>Interactive preview</span>
-          <span class="desktop-status" aria-hidden="true"><span class="status-clock"><i class="clock-icon"></i></span>9:41 AM</span>
-        </div>
-        <div class="desktop-inner">
-          <div class="preview-window planner-window">
-            <div class="window-header">
-              <span class="demo-brand"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>Dayline</span>
-              <button type="button" class="small-button" id="modules-button" aria-expanded="true" aria-controls="module-window" hidden>Modules</button>
-            </div>
-            <div class="demo-paused" id="demo-paused" hidden>
-              <i class="clock-icon" aria-hidden="true"></i>
-              <strong>Dayline is paused</strong>
-              <button type="button" class="small-button" id="demo-resume">Resume Dayline</button>
-            </div>
-            <div id="planner-panel">
-              <p class="demo-title" id="demo-title">Today</p>
-              <p class="demo-date" id="demo-date" aria-live="polite">Friday, November 27</p>
-              <div class="demo-week" id="demo-week" aria-label="Week of November 23" hidden></div>
-              <div class="schedule-heading"><strong>Schedule</strong><span id="demo-completed" aria-live="polite">1 of 3 complete</span></div>
-              <ul class="demo-tasks" id="demo-tasks">
-                <li class="demo-task is-done">
-                  <span class="task-stripe"></span><span class="task-copy"><strong>Plan the day</strong><small>9:00–9:30 AM · Work</small></span>
-                  <span class="task-check" aria-hidden="true"></span>
-                </li>
-                <li class="demo-task is-current">
-                  <span class="task-stripe"></span><span class="task-copy"><strong>Project review</strong><small>9:30–11:00 AM · Work · Weekly</small></span>
-                  <span class="task-check" aria-hidden="true"></span>
-                </li>
-                <li class="demo-task">
-                  <span class="task-stripe personal"></span><span class="task-copy"><strong>Go for a walk</strong><small>11:00–11:30 AM · Personal</small></span>
-                  <span class="task-check" aria-hidden="true"></span>
-                </li>
-              </ul>
-              <p class="empty-day" id="demo-empty-day" hidden>No blocks scheduled</p>
-            </div>
-            <p class="empty-day" id="demo-no-modules" hidden>Planner and Focus are off</p>
-            <div class="demo-focus" id="focus-panel">
-              <div>
-                <span class="focus-label"><i class="clock-icon" aria-hidden="true"></i> Focus</span>
-                <p class="focus-time" id="focus-time">25:00</p>
+      <div class="shell stage-wrap">
+        <div class="horizon" aria-hidden="true"></div>
+        <div class="stage" id="preview">
+          <p class="stage-label"><span class="live-dot" aria-hidden="true"></span>Live demo — everything here works</p>
+          <div class="bezel">
+            <section class="desktop" id="desktop" aria-label="Interactive Dayline demo">
+              <div class="mac-bar">
+                <div class="mac-bar-l" aria-hidden="true">
+                  <b>Finder</b><span>File</span><span>Edit</span><span>View</span><span class="opt">Go</span><span class="opt">Window</span><span class="opt">Help</span>
+                </div>
+                <div class="mac-bar-r">
+                  <button type="button" class="mac-item" id="mb-dayline" aria-expanded="true" aria-controls="pop" aria-label="Dayline menu bar item">
+                    <svg class="ic" id="mb-icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                    <span id="mb-text" class="mono" hidden></span>
+                  </button>
+                  <svg class="ic mac-glyph opt" aria-hidden="true"><use href="#i-wifi"/></svg>
+                  <svg class="ic mac-glyph battery" aria-hidden="true"><use href="#i-battery"/></svg>
+                  <svg class="ic mac-glyph opt" aria-hidden="true"><use href="#i-search"/></svg>
+                  <span class="mac-clock" id="mac-clock">9:41 AM</span>
+                </div>
               </div>
-              <button type="button" id="focus-button" class="focus-button" hidden><i class="play-icon" aria-hidden="true"></i><span>Start</span></button>
-            </div>
+
+              <div class="callouts" aria-hidden="true">
+                <div class="callout c1"><kbd>⌘</kbd><kbd>N</kbd><span>New task</span></div>
+                <div class="callout c2"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>S</kbd><span>Capture an area as a task</span></div>
+                <div class="callout c3"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg><span>Focus countdown lives in the menu bar</span></div>
+              </div>
+
+              <p class="pop-hint" id="pop-hint" hidden>
+                <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg>
+                Click the clock in the menu bar
+              </p>
+
+              <div class="pop" id="pop" role="region" aria-label="Dayline">
+                <div class="pop-body" id="pop-body">
+                  <noscript><p class="pop-noscript">Turn on JavaScript to try the interactive demo.</p></noscript>
+                </div>
+              </div>
+
+              <div class="mac-note" id="mac-note" role="status" aria-live="polite">
+                <img src="assets/icon.png" alt="" width="34" height="34">
+                <div>
+                  <p class="mac-note-head"><span>Dayline</span><span>now</span></p>
+                  <strong id="note-title">Go for a walk</strong>
+                  <p id="note-body">Your time block starts in 5 minutes.</p>
+                </div>
+              </div>
+
+              <div class="capture" id="capture" hidden>
+                <div class="capture-rect" id="capture-rect"><span class="capture-size mono" id="capture-size">0 × 0</span></div>
+                <svg class="ic capture-cursor" id="capture-cursor" aria-hidden="true"><use href="#i-cursor"/></svg>
+                <div class="capture-flash" id="capture-flash"></div>
+              </div>
+            </section>
           </div>
-
-          <section class="preview-window module-window" id="module-window" aria-labelledby="module-title">
-            <div class="window-header"><h2 id="module-title">Modules</h2></div>
-            <label class="module-row module-power"><span><strong>Dayline</strong></span><input type="checkbox" role="switch" id="module-power" checked disabled></label>
-            <label class="module-row"><span><strong>Planner</strong><small>Weekly view and time blocks</small></span><input type="checkbox" role="switch" id="module-planner" checked disabled></label>
-            <label class="module-row"><span><strong>Focus</strong><small>Countdown in the menu bar</small></span><input type="checkbox" role="switch" id="module-focus" checked disabled></label>
-            <label class="module-row"><span><strong>Reminders</strong><small>Time block and focus alerts</small></span><input type="checkbox" role="switch" id="module-reminders" disabled></label>
-            <label class="lead-row" id="lead-row" hidden><span>Remind me</span>
-              <select aria-label="Time block reminder timing">
-                <option>At start</option>
-                <option>5 minutes before</option>
-                <option>10 minutes before</option>
-                <option>15 minutes before</option>
-              </select>
-            </label>
-          </section>
         </div>
-      </section>
-    </section>
-
-    <section class="shell features" id="features" aria-labelledby="feature-title">
-      <h2 id="feature-title">Make it yours.</h2>
-      <div class="feature-grid">
-        <article>
-          <span class="feature-icon" aria-hidden="true"><i class="calendar-icon"></i></span>
-          <h3>Weekly planner</h3>
-          <p>See the week at a glance. Set a block to repeat daily or weekly and check off each occurrence.</p>
-        </article>
-        <article>
-          <span class="feature-icon" aria-hidden="true"><i class="clock-icon"></i></span>
-          <h3>Focus sessions</h3>
-          <p>Start a timed session from a block or on its own. Pause and resume from the menu bar.</p>
-        </article>
-        <article>
-          <span class="feature-icon" aria-hidden="true"><i class="switch-icon"></i></span>
-          <h3>Module controls</h3>
-          <p>Switch Planner, Focus, and Reminders on or off. Get block alerts at the start or up to 15 minutes early.</p>
-        </article>
       </div>
     </section>
 
-    <section class="shell install" id="install" aria-labelledby="install-title">
-      <div class="install-panel">
-        <div class="install-intro">
-          <h2 id="install-title">Install Dayline.</h2>
-          <a class="button button-light" href="Dayline.dmg" download>
-            <i class="download-icon" aria-hidden="true"></i> Download Dayline.dmg
-          </a>
-          <p class="local-note" data-local-note hidden>If the preview blocks downloads, open the included Dayline.dmg next to this page in Finder.</p>
+    <!-- PROOF STRIP -->
+    <section class="strip" aria-label="At a glance">
+      <ul class="shell strip-list">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-menubar"/></svg>Lives in the menu bar</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-chip"/></svg>Universal — Apple Silicon &amp; Intel</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Tasks and images stay on your Mac</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-user-off"/></svg>No account, no sign-up</li>
+      </ul>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="shell">
+        <header class="section-head" data-reveal>
+          <p class="kicker">Features</p>
+          <h2 id="features-title">Everything your day needs.<br><em>Nothing it doesn’t.</em></h2>
+          <p>Dayline does a few things and does them right where you already look — the top of your screen.</p>
+        </header>
+
+        <div class="bento">
+          <!-- Weekly planner -->
+          <article class="tile t-week" data-reveal>
+            <div class="tile-copy">
+              <span class="tile-ic"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>
+              <h3>A week at a glance</h3>
+              <p>Jump between days and weeks, see which days have work, and set any block to repeat every day or every week — each occurrence keeps its own status.</p>
+              <div class="chips">
+                <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Every day</span>
+                <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg>Every week</span>
+              </div>
+            </div>
+            <div class="mini-week" aria-hidden="true">
+              <div class="mw-head"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span class="is-today">Fri</span><span>Sat</span><span>Sun</span></div>
+              <div class="mw-body">
+                <div class="mw-lines"></div>
+                <div class="mw-col"><i class="b work" style="--t:6;--h:6">Planning</i><i class="b study" style="--t:44;--h:14">Course</i></div>
+                <div class="mw-col"><i class="b work" style="--t:6;--h:6"></i><i class="b study" style="--t:18;--h:12">Read</i><i class="b break" style="--t:40;--h:5"></i></div>
+                <div class="mw-col"><i class="b work" style="--t:6;--h:6"></i><i class="b personal" style="--t:66;--h:12">Gym</i></div>
+                <div class="mw-col"><i class="b work" style="--t:6;--h:6"></i><i class="b work" style="--t:42;--h:16">Notes</i></div>
+                <div class="mw-col is-today"><i class="b work done" style="--t:6;--h:6"></i><i class="b work now" style="--t:13;--h:16">Review</i><i class="b personal" style="--t:30;--h:6"></i><i class="b study" style="--t:48;--h:16">Study</i></div>
+                <div class="mw-col"><i class="b personal" style="--t:12;--h:18">Coast walk</i></div>
+                <div class="mw-col"><i class="b break" style="--t:30;--h:10"></i></div>
+                <div class="mw-now" style="--t:17"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Statuses -->
+          <article class="tile t-status" data-reveal>
+            <span class="tile-ic"><svg class="ic" aria-hidden="true"><use href="#i-half"/></svg></span>
+            <h3>Three honest statuses</h3>
+            <p>To Do, In Progress, Done. Filter the day to see only what’s left.</p>
+            <div class="stack" aria-hidden="true">
+              <div class="filter-row"><span class="on">All</span><span>To Do</span><span>In Progress</span><span>Done</span></div>
+              <div class="mini-row"><span class="mc work"><svg class="ic"><use href="#i-briefcase"/></svg></span><b>Project review</b><span class="pill progress"><svg class="ic"><use href="#i-half"/></svg>In Progress</span></div>
+              <div class="mini-row"><span class="mc personal"><svg class="ic"><use href="#i-person"/></svg></span><b>Go for a walk</b><span class="pill todo"><svg class="ic"><use href="#i-circle"/></svg>To Do</span></div>
+              <div class="mini-row"><span class="mc work"><svg class="ic"><use href="#i-briefcase"/></svg></span><b class="strike">Plan the day</b><span class="pill done"><svg class="ic"><use href="#i-check"/></svg>Done</span></div>
+            </div>
+          </article>
+
+          <!-- Capture -->
+          <article class="tile t-capture" data-reveal>
+            <div class="cap-visual" aria-hidden="true">
+              <div class="cap-shot">
+                <div class="cap-sel"><span class="mono">412 × 236</span></div>
+              </div>
+              <div class="cap-task">
+                <span class="cap-thumb"></span>
+                <span><b>Fix header spacing</b><small class="mono">2:00 PM – 2:30 PM</small></span>
+                <span class="pill todo"><svg class="ic"><use href="#i-circle"/></svg>To Do</span>
+              </div>
+            </div>
+            <div class="tile-copy">
+              <span class="tile-ic"><svg class="ic" aria-hidden="true"><use href="#i-viewfinder"/></svg></span>
+              <h3>Screenshot → task</h3>
+              <p>Drag over any part of the screen and it becomes a task with the image attached. Or paste, drop, or choose an image in the editor.</p>
+              <p class="keys"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>S</kbd><span>Capture area</span><kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd><span>Paste</span></p>
+            </div>
+          </article>
+
+          <!-- Focus -->
+          <article class="tile t-focus" data-reveal>
+            <div class="tile-copy">
+              <span class="tile-ic"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span>
+              <h3>Focus, counted down in the menu bar</h3>
+              <p>Start a 15, 25, 45 or 60-minute session on its own or from any task. Pause, resume, and get a heads-up when it’s done.</p>
+              <div class="chips durations"><span class="chip">15</span><span class="chip on">25</span><span class="chip">45</span><span class="chip">60</span><span class="chip-label">min</span></div>
+            </div>
+            <div class="ring-wrap" aria-hidden="true">
+              <div class="menubar-chip"><svg class="ic"><use href="#i-timer"/></svg><span class="mono">18:42</span></div>
+              <svg class="ring" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="52" class="ring-track"/>
+                <circle cx="60" cy="60" r="52" class="ring-fill" pathLength="100"/>
+              </svg>
+              <div class="ring-text"><span class="mono">18:42</span><small>Write release notes</small></div>
+            </div>
+          </article>
+
+          <!-- Reminders -->
+          <article class="tile t-remind" data-reveal>
+            <span class="tile-ic"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg></span>
+            <h3>Reminders on your terms</h3>
+            <p>Get an alert when a block starts or 5, 10 or 15 minutes before.</p>
+            <div class="notes" aria-hidden="true">
+              <div class="note"><img src="assets/icon.png" alt=""><div><b>Project review</b><span>Your time block starts in 5 minutes.</span></div></div>
+              <div class="note back"><img src="assets/icon.png" alt=""><div><b>Focus complete</b><span>Write release notes</span></div></div>
+            </div>
+          </article>
+
+          <!-- Modules -->
+          <article class="tile t-modules" data-reveal>
+            <span class="tile-ic"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></span>
+            <h3>Only the parts you want</h3>
+            <p>Switch Planner, Focus and Reminders on or off — or pause Dayline entirely.</p>
+            <ul class="toggles" aria-hidden="true">
+              <li><svg class="ic"><use href="#i-calendar"/></svg>Planner<i class="sw on"></i></li>
+              <li><svg class="ic"><use href="#i-timer"/></svg>Focus<i class="sw on"></i></li>
+              <li><svg class="ic"><use href="#i-bell"/></svg>Reminders<i class="sw"></i></li>
+            </ul>
+          </article>
+
+          <!-- Private -->
+          <article class="tile t-private" data-reveal>
+            <span class="tile-ic"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg></span>
+            <h3>Yours, and only yours</h3>
+            <p>No account and no cloud sync. Your schedule, notes and image attachments are stored locally on your Mac.</p>
+            <div class="vault" aria-hidden="true">
+              <span class="vault-ring r1"></span><span class="vault-ring r2"></span><span class="vault-ring r3"></span>
+              <span class="vault-core"><svg class="ic"><use href="#i-lock"/></svg></span>
+            </div>
+          </article>
         </div>
-        <ol class="install-steps">
-          <li><span aria-hidden="true">1</span><strong>Open Dayline.dmg.</strong></li>
-          <li><span aria-hidden="true">2</span><strong>Drag Dayline into Applications.</strong></li>
-          <li><span aria-hidden="true">3</span><strong>Open Dayline, then click the clock in your menu bar.</strong></li>
+      </div>
+    </section>
+
+    <!-- DAY TIMELINE -->
+    <section class="section section-day" id="day" aria-labelledby="day-title">
+      <div class="shell">
+        <header class="section-head" data-reveal>
+          <p class="kicker">Your day</p>
+          <h2 id="day-title">A day, drawn<br>as <em>one line.</em></h2>
+          <p>Color-coded time blocks for work, study, personal time and breaks. The one happening now is always highlighted.</p>
+        </header>
+
+        <div class="timeline" data-reveal>
+          <div class="tl-hours" aria-hidden="true">
+            <span style="--p:0">8 AM</span><span style="--p:.1667">10 AM</span><span style="--p:.3333">12 PM</span><span style="--p:.5">2 PM</span><span style="--p:.6667">4 PM</span><span style="--p:.8333">6 PM</span><span style="--p:1">8 PM</span>
+          </div>
+          <ol class="tl-track">
+            <li class="tl-block work done short" style="--s:.0833;--e:.125"><b>Plan</b><small>9:00 – 9:30 AM</small></li>
+            <li class="tl-block work now" style="--s:.125;--e:.25"><b>Project review</b><small>9:30 – 11:00 AM</small></li>
+            <li class="tl-block personal short" style="--s:.25;--e:.2917"><b>Walk</b><small>11:00 – 11:30 AM</small></li>
+            <li class="tl-block break short" style="--s:.375;--e:.4375"><b>Lunch</b><small>12:30 – 1:15 PM</small></li>
+            <li class="tl-block study" style="--s:.5;--e:.625"><b>Study session</b><small>2:00 – 3:30 PM</small></li>
+            <li class="tl-block work" style="--s:.6667;--e:.7917"><b>Release notes</b><small>4:00 – 5:30 PM</small></li>
+            <li class="tl-block personal" style="--s:.8333;--e:.9167"><b>Gym</b><small>6:00 – 7:00 PM</small></li>
+          </ol>
+          <div class="tl-now" style="--s:.1403" aria-hidden="true"><span>Now · 9:41</span></div>
+        </div>
+
+        <ul class="legend" data-reveal>
+          <li class="work"><span><svg class="ic" aria-hidden="true"><use href="#i-briefcase"/></svg></span>Work</li>
+          <li class="study"><span><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></span>Study</li>
+          <li class="personal"><span><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg></span>Personal</li>
+          <li class="break"><span><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg></span>Break</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SHORTCUTS -->
+    <section class="section" id="shortcuts" aria-labelledby="shortcuts-title">
+      <div class="shell">
+        <header class="section-head" data-reveal>
+          <p class="kicker">Shortcuts</p>
+          <h2 id="shortcuts-title">Fast enough<br>to <em>stay out of the way.</em></h2>
+          <p>Open Dayline, hit a key, get back to work.</p>
+        </header>
+        <dl class="keys-grid" data-reveal>
+          <div><dt><kbd>⌘</kbd><kbd>N</kbd></dt><dd>New task</dd></div>
+          <div><dt><kbd>⌥</kbd><kbd>⌘</kbd><kbd>S</kbd></dt><dd>Capture an area as a task</dd></div>
+          <div><dt><kbd>⇧</kbd><kbd>⌘</kbd><kbd>V</kbd></dt><dd>Paste an image into a task</dd></div>
+          <div><dt><kbd>⌘</kbd><kbd>,</kbd></dt><dd>Open Modules</dd></div>
+          <div><dt><kbd>⌥</kbd><kbd>←</kbd></dt><dd>Previous week</dd></div>
+          <div><dt><kbd>⌥</kbd><kbd>→</kbd></dt><dd>Next week</dd></div>
+          <div><dt><kbd>↩</kbd></dt><dd>Save the task</dd></div>
+          <div><dt><kbd>esc</kbd></dt><dd>Go back</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="shell">
+        <header class="section-head" data-reveal>
+          <p class="kicker">Install</p>
+          <h2 id="install-title">Up and running<br><em>in a minute.</em></h2>
+        </header>
+        <ol class="steps">
+          <li class="step" data-reveal>
+            <div class="step-art art-dmg" aria-hidden="true">
+              <div class="dmg"><img src="assets/icon.png" alt=""><span>Dayline.dmg</span></div>
+            </div>
+            <span class="step-n">01</span>
+            <h3>Open Dayline.dmg</h3>
+            <p>Double-click the downloaded disk image in Finder.</p>
+          </li>
+          <li class="step" data-reveal>
+            <div class="step-art art-drag" aria-hidden="true">
+              <img src="assets/icon.png" alt="">
+              <svg class="ic drag-arrow"><use href="#i-arrow-r"/></svg>
+              <span class="apps-folder"><svg class="ic"><use href="#i-folder"/></svg><small>Applications</small></span>
+            </div>
+            <span class="step-n">02</span>
+            <h3>Drag it into Applications</h3>
+            <p>Then open Dayline from your Applications folder.</p>
+          </li>
+          <li class="step" data-reveal>
+            <div class="step-art art-bar" aria-hidden="true">
+              <div class="art-menubar"><span></span><span></span><i><svg class="ic"><use href="#i-clock"/></svg></i><span class="mono">9:41</span></div>
+              <div class="art-pop"></div>
+            </div>
+            <span class="step-n">03</span>
+            <h3>Click the clock</h3>
+            <p>Dayline lives in your menu bar. Press <kbd>⌘</kbd><kbd>N</kbd> to add your first task.</p>
+          </li>
         </ol>
+        <div class="install-cta" data-reveal>
+          <a class="btn btn-primary" href="Dayline.dmg" download>
+            <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Download Dayline.dmg
+          </a>
+          <p>Requires macOS 14 Sonoma or later. Runs natively on Apple Silicon and Intel.</p>
+          <p class="local-note" data-local-note hidden>If this preview blocks downloads, open the Dayline.dmg file that sits next to this page in Finder.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="shell faq-layout">
+        <header class="section-head" data-reveal>
+          <p class="kicker">FAQ</p>
+          <h2 id="faq-title">Good<br><em>questions.</em></h2>
+        </header>
+        <div class="faq" data-reveal>
+          <details>
+            <summary>Where is my schedule stored?</summary>
+            <p>On your Mac. Dayline has no account and no cloud sync — tasks, descriptions and image attachments are saved locally.</p>
+          </details>
+          <details>
+            <summary>Which Macs does Dayline run on?</summary>
+            <p>Any Mac with macOS 14 Sonoma or later. It’s a universal app, so it runs natively on both Apple Silicon and Intel.</p>
+          </details>
+          <details>
+            <summary>Why does Capture Area ask for Screen Recording access?</summary>
+            <p>macOS requires that permission to read a part of the screen. Dayline only asks when you choose <strong>Capture Area</strong>. Prefer not to grant it? Copy a region with <kbd>⌃</kbd><kbd>⇧</kbd><kbd>⌘</kbd><kbd>4</kbd> and click <strong>Paste</strong> in the task editor instead.</p>
+          </details>
+          <details>
+            <summary>Can I turn parts of Dayline off?</summary>
+            <p>Yes. Open <strong>Modules</strong> to switch Planner, Focus and Reminders on or off individually, pause Dayline completely, or have it open at login.</p>
+          </details>
+          <details>
+            <summary>How do repeating tasks work?</summary>
+            <p>Set a task to repeat every day or every week. Each occurrence has its own status, so finishing Monday’s doesn’t tick off Tuesday’s. Editing the schedule or details applies to the whole series.</p>
+          </details>
+          <details>
+            <summary>macOS says it can’t verify the app. What do I do?</summary>
+            <p>Open <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to the Dayline message. You only need to do this once.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final" aria-labelledby="final-title">
+      <div class="shell">
+        <div class="final-card" data-reveal>
+          <img class="final-icon" src="assets/icon.png" alt="" width="84" height="84">
+          <h2 id="final-title">Tomorrow starts<br><em>with a plan.</em></h2>
+          <p>Free up your head. Put the day where you can see it.</p>
+          <a class="btn btn-primary" href="Dayline.dmg" download>
+            <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg> Download for Mac
+          </a>
+          <small>macOS 14+ · Apple Silicon &amp; Intel</small>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>Dayline</a>
-      <span>Your schedule stays on your Mac.</span>
+      <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="26" height="26"><span>Dayline</span></a>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="#features">Features</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <p>Your schedule stays on your Mac.</p>
     </div>
   </footer>
 </body>
