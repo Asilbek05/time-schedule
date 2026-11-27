@@ -6,6 +6,8 @@ Dayline is a native macOS menu bar app with a weekly planner, focus sessions, an
 
 Open [Dayline.dmg](landing/Dayline.dmg) in Finder, drag Dayline into Applications, and open it from there. Click the clock in the menu bar. Press **⌘N** to add a time block and set it to repeat if needed. Open **Modules** to toggle Planner, Focus, and Reminders or pause Dayline.
 
+For local development, open the copy in `release/Dayline.app` after building. Gatekeeper may block the current ad-hoc build when it arrives through a browser download.
+
 ## Build
 
 Run the release script on a Mac with Xcode or Xcode Command Line Tools.
@@ -17,6 +19,10 @@ Run the release script on a Mac with Xcode or Xcode Command Line Tools.
 The script builds a universal app and disk image in `release/` and copies the image into `landing/`. Run `python3 scripts/serve-landing.py` and open `http://127.0.0.1:8727/` to preview the site and download the disk image over HTTP.
 
 Local builds use an ad-hoc signature. For public distribution, set `DAYLINE_SIGN_IDENTITY` to a Developer ID Application identity and `DAYLINE_NOTARY_PROFILE` to a notarytool Keychain profile. [Apple notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
+
+## Deploy the landing
+
+Import this repository into Vercel and set the **Root Directory** to `landing`. The Vercel configuration serves the static page and sends `Dayline.dmg` as a download. Build and notarize the DMG on a Mac before committing the installer you want visitors to download.
 
 ## Test
 
