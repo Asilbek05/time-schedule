@@ -6,10 +6,11 @@ import UserNotifications
 struct DaylineApp: App {
     @NSApplicationDelegateAdaptor private var delegate: DaylineDelegate
     @StateObject private var store = ScheduleStore()
+    @StateObject private var editor = TaskEditorController()
 
     var body: some Scene {
         MenuBarExtra {
-            PlannerView(store: store)
+            PlannerView(store: store, editor: editor)
                 .environment(\.locale, plannerLocale)
         } label: {
             StatusLabel(store: store)

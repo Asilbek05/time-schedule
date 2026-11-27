@@ -25,11 +25,11 @@ struct ModuleSettingsView: View {
             }
             .toggleStyle(ModuleSwitchStyle())
             .padding(10)
-            .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 11))
+            .glassPanel(cornerRadius: 12)
             .disabled(!store.canEdit)
 
             VStack(spacing: 0) {
-                module(.planner, title: "Planner", icon: "calendar", summary: "Weekly view and time blocks")
+                module(.planner, title: "Planner", icon: "calendar", summary: "Weekly view and tasks")
                 Divider().padding(.leading, 37)
                 module(.focus, title: "Focus", icon: "timer", summary: "Countdown in the menu bar")
                 Divider().padding(.leading, 37)
