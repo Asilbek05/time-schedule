@@ -102,4 +102,69 @@ struct ScheduleTests {
         #expect(saved.preferences == schedule.preferences)
         #expect(saved.focus == schedule.focus)
     }
+
+    @Test
+    func legacyCompletionAndPerOccurrenceStatusSurviveEditing() throws {
+        let uuid = UUID()
+        let legacy = Data("""
+            {"id":"\(uuid)","title":"Old task","start":86400,"end":88200,"category":"work","isComplete":true,"recurrence":"daily"}
+            """.utf8)
+        var block = try JSONDecoder().decode(TimeBlock.self, from: legacy)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: block.start))
+        let later = try #require(calendar.date(byAdding: .day, value: 2, to: block.start))
+        #expect(block.status == .done)
+        let occurrence = try #require(block.occurrence(on: tomorrow, calendar: calendar))
+        var draft = BlockDraft(day: tomorrow, occurrence: occurrence, calendar: calendar)
+        draft.status = .inProgress
+        draft.notes = "  Reproduce the layout issue.  "
+        block.setStatus(.done, on: later, calendar: calendar)
+        let updated = try #require(draft.makeBlock(updating: block))
+        #expect(updated.notes == "Reproduce the layout issue.")
+        #expect(updated.status == .done)
+        #expect(updated.occurrence(on: tomorrow, calendar: calendar)?.status == .inProgress)
+        #expect(updated.occurrence(on: later, calendar: calendar)?.status == .done)
+    }
+
+    @Test
+    func savingAnImageAndMovingTaskKeepsItsLocalTime() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = ScheduleFile(url: folder.appendingPathComponent("schedule.json"))
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tashkent"))
+        let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 27)))
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: day))
+        let image = PendingTaskImage(attachment: TaskAttachment(id: UUID(), name: "Screenshot.png"), data: Data([1, 2, 3]))
+        var draft = BlockDraft(day: day, now: day.addingTimeInterval(-86_400), calendar: calendar)
+        draft.title = "Screenshot"
+        draft.attachment = image.attachment
+        draft.move(to: tomorrow)
+        let block = try #require(draft.makeBlock())
+        var schedule = Schedule()
+        schedule.blocks = [block]
+        try file.save(schedule, adding: image, removing: nil)
+
+        #expect(calendar.isDate(block.start, inSameDayAs: tomorrow))
+        #expect(calendar.component(.hour, from: block.start) == 9)
+        #expect(try file.load().blocks.first?.attachment == image.attachment)
+        #expect(try Data(contentsOf: file.attachmentURL(for: image.attachment)) == image.data)
+        schedule.blocks.removeAll()
+        try file.save(schedule, adding: nil, removing: image.attachment)
+        #expect(!FileManager.default.fileExists(atPath: file.attachmentURL(for: image.attachment).path))
+    }
+
+    @Test
+    func aFailedScheduleWriteRollsBackTheNewImage() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = ScheduleFile(url: folder.appendingPathComponent("schedule.json", isDirectory: true))
+        try FileManager.default.createDirectory(at: file.url, withIntermediateDirectories: true)
+        let image = PendingTaskImage(attachment: TaskAttachment(id: UUID(), name: "Screenshot.png"), data: Data([1]))
+        #expect(throws: (any Error).self) {
+            try file.save(Schedule(), adding: image, removing: nil)
+        }
+        #expect(!FileManager.default.fileExists(atPath: file.attachmentURL(for: image.attachment).path))
+    }
 }
