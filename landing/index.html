@@ -3,175 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Plan your day with time blocks, focus sessions, and reminders from the Mac menu bar.">
-  <meta name="theme-color" content="#faf9fe">
-  <title>Dayline — Daily planning for Mac</title>
+  <meta name="description" content="Dayline is a modular macOS menu bar app for weekly planning, focus sessions, and reminders.">
+  <meta name="theme-color" content="#f4f7f3">
+  <title>Dayline — Your day, in sight</title>
   <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <script src="demo.js" defer></script>
 </head>
 <body id="top">
   <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>
-        Dayline
-      </a>
+    <div class="shell header-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>Dayline</a>
       <nav aria-label="Main navigation">
-        <a href="#features">Features</a>
+        <a href="#preview">Preview</a>
         <a href="#install">Install</a>
       </nav>
-      <a class="button button-small" href="Dayline.dmg" download>
+      <a class="button button-outline" href="Dayline.dmg" download data-download>
         <i class="download-icon" aria-hidden="true"></i> Download
       </a>
     </div>
   </header>
 
   <main>
-    <section class="wrap hero" aria-labelledby="hero-title">
+    <section class="shell hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><i class="clock-icon" aria-hidden="true"></i> A macOS menu bar app</p>
-        <h1 id="hero-title">Plan your day. <em>Find your focus.</em></h1>
-        <p class="hero-description">Block out your schedule and keep your next task and focus timer one click away.</p>
+        <h1 id="hero-title">Your day, <em>in sight.</em></h1>
+        <p>Plan your week and protect time to focus, right from your Mac menu bar.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="Dayline.dmg" download>
+          <a class="button button-primary" href="Dayline.dmg" download data-download>
             <i class="download-icon" aria-hidden="true"></i> Download for Mac
           </a>
-          <a class="text-link" href="#install">Installation</a>
+          <span class="requirements">macOS 14+ · Apple Silicon and Intel</span>
         </div>
-        <p class="requirements">macOS 14+ <span aria-hidden="true">·</span> Apple Silicon and Intel</p>
       </div>
 
-      <div class="hero-preview" aria-label="Interactive Dayline demo">
-        <div class="desktop-bar" aria-hidden="true">
-          <span class="desktop-status">
-            <span class="desktop-selected"><i class="clock-icon"></i></span>
-            <span>9:41 AM</span>
-          </span>
+      <section class="desktop" id="preview" aria-label="Interactive Dayline preview">
+        <div class="desktop-bar">
+          <span>Interactive preview</span>
+          <span class="desktop-status" aria-hidden="true"><span class="status-clock"><i class="clock-icon"></i></span>9:41 AM</span>
         </div>
-        <div class="demo-window">
-          <div class="demo-header">
-            <span class="demo-brand"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span> Dayline</span>
-            <span class="demo-label">Interactive demo</span>
-          </div>
-          <div class="demo-day">
-            <div>
-              <p class="demo-title" id="demo-title">Today’s plan</p>
-              <p class="demo-date" id="demo-date" aria-live="polite">Tuesday, May 12</p>
+        <div class="desktop-inner">
+          <div class="preview-window planner-window">
+            <div class="window-header">
+              <span class="demo-brand"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>Dayline</span>
+              <button type="button" class="small-button" id="modules-button" aria-expanded="true" aria-controls="module-window" hidden>Modules</button>
             </div>
-            <div class="demo-arrows" data-demo-controls hidden>
-              <button type="button" id="day-prev" aria-label="Previous day"><i class="chevron left" aria-hidden="true"></i></button>
-              <button type="button" id="day-next" aria-label="Next day"><i class="chevron" aria-hidden="true"></i></button>
+            <div class="demo-paused" id="demo-paused" hidden>
+              <i class="clock-icon" aria-hidden="true"></i>
+              <strong>Dayline is paused</strong>
+              <button type="button" class="small-button" id="demo-resume">Resume Dayline</button>
+            </div>
+            <div id="planner-panel">
+              <p class="demo-title" id="demo-title">Today</p>
+              <p class="demo-date" id="demo-date" aria-live="polite">Friday, November 27</p>
+              <div class="demo-week" id="demo-week" aria-label="Week of November 23" hidden></div>
+              <div class="schedule-heading"><strong>Schedule</strong><span id="demo-completed" aria-live="polite">1 of 3 complete</span></div>
+              <ul class="demo-tasks" id="demo-tasks">
+                <li class="demo-task is-done">
+                  <span class="task-stripe"></span><span class="task-copy"><strong>Plan the day</strong><small>9:00–9:30 AM · Work</small></span>
+                  <span class="task-check" aria-hidden="true"></span>
+                </li>
+                <li class="demo-task is-current">
+                  <span class="task-stripe"></span><span class="task-copy"><strong>Project review</strong><small>9:30–11:00 AM · Work · Weekly</small></span>
+                  <span class="task-check" aria-hidden="true"></span>
+                </li>
+                <li class="demo-task">
+                  <span class="task-stripe personal"></span><span class="task-copy"><strong>Go for a walk</strong><small>11:00–11:30 AM · Personal</small></span>
+                  <span class="task-check" aria-hidden="true"></span>
+                </li>
+              </ul>
+              <p class="empty-day" id="demo-empty-day" hidden>No blocks scheduled</p>
+            </div>
+            <p class="empty-day" id="demo-no-modules" hidden>Planner and Focus are off</p>
+            <div class="demo-focus" id="focus-panel">
+              <div>
+                <span class="focus-label"><i class="clock-icon" aria-hidden="true"></i> Focus</span>
+                <p class="focus-time" id="focus-time">25:00</p>
+              </div>
+              <button type="button" id="focus-button" class="focus-button" hidden><i class="play-icon" aria-hidden="true"></i><span>Start</span></button>
             </div>
           </div>
-          <div class="demo-progress" aria-live="polite">
-            <progress id="demo-progress" max="3" value="1" aria-label="Daily progress"></progress>
-            <span id="demo-count">1 of 3 complete</span>
-          </div>
-          <ul class="demo-tasks" id="demo-tasks">
-            <li class="demo-task is-done">
-              <span class="task-stripe"></span>
-              <span class="task-copy"><strong>Plan the day</strong><small>9:00–9:30 AM · Work</small></span>
-              <span class="task-check" aria-hidden="true"></span>
-            </li>
-            <li class="demo-task is-current">
-              <span class="task-stripe"></span>
-              <span class="task-copy"><strong>Project work</strong><small>9:30–11:00 AM · Work</small></span>
-              <span class="task-check" aria-hidden="true"></span>
-            </li>
-            <li class="demo-task">
-              <span class="task-stripe" data-color="green"></span>
-              <span class="task-copy"><strong>Go for a walk</strong><small>11:00–11:30 AM · Personal</small></span>
-              <span class="task-check" aria-hidden="true"></span>
-            </li>
-          </ul>
-          <div class="demo-focus">
-            <div>
-              <span class="focus-label"><i class="clock-icon" aria-hidden="true"></i> Focus timer</span>
-              <p class="focus-time" id="focus-time">25:00</p>
-            </div>
-            <button type="button" id="focus-button" data-demo-controls hidden><i class="play-icon" aria-hidden="true"></i><span>Start</span></button>
-          </div>
+
+          <section class="preview-window module-window" id="module-window" aria-labelledby="module-title">
+            <div class="window-header"><h2 id="module-title">Modules</h2></div>
+            <label class="module-row module-power"><span><strong>Dayline</strong></span><input type="checkbox" role="switch" id="module-power" checked disabled></label>
+            <label class="module-row"><span><strong>Planner</strong><small>Weekly view and time blocks</small></span><input type="checkbox" role="switch" id="module-planner" checked disabled></label>
+            <label class="module-row"><span><strong>Focus</strong><small>Countdown in the menu bar</small></span><input type="checkbox" role="switch" id="module-focus" checked disabled></label>
+            <label class="module-row"><span><strong>Reminders</strong><small>Time block and focus alerts</small></span><input type="checkbox" role="switch" id="module-reminders" disabled></label>
+            <label class="lead-row" id="lead-row" hidden><span>Remind me</span>
+              <select aria-label="Time block reminder timing">
+                <option>At start</option>
+                <option>5 minutes before</option>
+                <option>10 minutes before</option>
+                <option>15 minutes before</option>
+              </select>
+            </label>
+          </section>
         </div>
-      </div>
+      </section>
     </section>
 
-    <section class="wrap features" id="features" aria-labelledby="features-title">
-      <h2 id="features-title">Plan, focus, follow through.</h2>
+    <section class="shell features" id="features" aria-labelledby="feature-title">
+      <h2 id="feature-title">Make it yours.</h2>
       <div class="feature-grid">
-        <article class="feature-card feature-plan">
-          <div class="feature-visual plan-visual" aria-hidden="true">
-            <div class="plan-line"><span>09:00</span><i></i></div>
-            <div class="plan-line"><span>10:00</span><i></i></div>
-            <div class="plan-line"><span>11:00</span><i></i></div>
-          </div>
-          <div class="feature-copy">
-            <h3>Time blocks</h3>
-            <p>Set time aside for work, study, personal tasks, and breaks. Check off each block as you finish.</p>
-          </div>
+        <article>
+          <span class="feature-icon" aria-hidden="true"><i class="calendar-icon"></i></span>
+          <h3>Weekly planner</h3>
+          <p>See the week at a glance. Set a block to repeat daily or weekly and check off each occurrence.</p>
         </article>
-        <article class="feature-card feature-focus">
-          <div class="feature-visual focus-visual" aria-hidden="true">
-            <div class="feature-dial"><span>25:00</span></div>
-          </div>
-          <div class="feature-copy">
-            <h3>Focus sessions</h3>
-            <p>Start a 15-, 25-, 45-, or 60-minute session and see the time remaining in your menu bar.</p>
-          </div>
+        <article>
+          <span class="feature-icon" aria-hidden="true"><i class="clock-icon"></i></span>
+          <h3>Focus sessions</h3>
+          <p>Start a timed session from a block or on its own. Pause and resume from the menu bar.</p>
         </article>
-        <article class="feature-card feature-reminder">
-          <div class="feature-visual reminder-visual" aria-hidden="true">
-            <div class="reminder-sample">
-              <span class="brand-mark"><i class="clock-icon"></i></span>
-              <div><strong>Read a chapter</strong><span>Your time block has started.</span></div>
-            </div>
-          </div>
-          <div class="feature-copy">
-            <h3>Reminders</h3>
-            <p>Turn on macOS notifications for the start of a time block and the end of a focus session.</p>
-          </div>
+        <article>
+          <span class="feature-icon" aria-hidden="true"><i class="switch-icon"></i></span>
+          <h3>Module controls</h3>
+          <p>Switch Planner, Focus, and Reminders on or off. Get block alerts at the start or up to 15 minutes early.</p>
         </article>
       </div>
     </section>
 
-    <section class="wrap install" id="install" aria-labelledby="install-title">
+    <section class="shell install" id="install" aria-labelledby="install-title">
       <div class="install-panel">
         <div class="install-intro">
           <h2 id="install-title">Install Dayline.</h2>
-          <a class="button button-light" href="Dayline.dmg" download>
+          <a class="button button-light" href="Dayline.dmg" download data-download>
             <i class="download-icon" aria-hidden="true"></i> Download Dayline.dmg
           </a>
+          <p class="local-note" data-local-note hidden>The disk image is next to this page. Open it in Finder if your preview blocks downloads.</p>
         </div>
         <ol class="install-steps">
-          <li><span class="step-number" aria-hidden="true">1</span><strong>Open Dayline.dmg.</strong></li>
-          <li><span class="step-number" aria-hidden="true">2</span><strong>Drag Dayline into Applications.</strong></li>
-          <li><span class="step-number" aria-hidden="true">3</span><strong>Open Dayline from Applications.</strong><span>Click the clock in your menu bar to open your plan.</span></li>
+          <li><span aria-hidden="true">1</span><strong>Open Dayline.dmg.</strong></li>
+          <li><span aria-hidden="true">2</span><strong>Drag Dayline into Applications.</strong></li>
+          <li><span aria-hidden="true">3</span><strong>Open Dayline, then click the clock in your menu bar.</strong></li>
         </ol>
-      </div>
-    </section>
-
-    <section class="wrap faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Questions</h2>
-      <div class="questions">
-        <details>
-          <summary>Do I need an account or internet access?</summary>
-          <p>Your schedule and focus session stay on your Mac. Dayline works offline without an account.</p>
-        </details>
-        <details>
-          <summary>Can Dayline open automatically?</summary>
-          <p>Turn on Open at login in Dayline settings. If macOS requests approval, enable Dayline in Login Items.</p>
-        </details>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>
-        Dayline
-      </a>
-      <a class="text-link" href="Dayline.dmg" download>Download</a>
+    <div class="shell footer-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>Dayline</a>
+      <span>Your schedule stays on your Mac.</span>
     </div>
   </footer>
 </body>
