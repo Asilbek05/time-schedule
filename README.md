@@ -1,10 +1,10 @@
 # Dayline
 
-Dayline is a native macOS menu bar planner with time blocks, focus sessions, and local reminders. It requires macOS 14 or later and supports Apple Silicon and Intel.
+Dayline is a native macOS menu bar app with a weekly planner, focus sessions, and local reminders. It requires macOS 14 or later and supports Apple Silicon and Intel.
 
 ## Install
 
-Open [Dayline.dmg](landing/Dayline.dmg), drag Dayline into Applications, and open it from there. Click the clock in the menu bar to open your plan. Press **⌘N** in the planner to add a block, or right-click a block to start a focus session for it.
+Open [Dayline.dmg](landing/Dayline.dmg) in Finder, drag Dayline into Applications, and open it from there. Click the clock in the menu bar. Press **⌘N** to add a time block and set it to repeat if needed. Open **Modules** to toggle Planner, Focus, and Reminders or pause Dayline.
 
 ## Build
 
@@ -14,7 +14,7 @@ Run the release script on a Mac with Xcode or Xcode Command Line Tools.
 ./scripts/build-release.sh
 ```
 
-The script builds a universal app and disk image in `release/` and copies the image into `landing/`. Open `landing/index.html` in a browser to preview the site.
+The script builds a universal app and disk image in `release/` and copies the image into `landing/`. Run `python3 scripts/serve-landing.py` and open `http://127.0.0.1:8727/` to preview the site and download the disk image over HTTP.
 
 Local builds use an ad-hoc signature. For public distribution, set `DAYLINE_SIGN_IDENTITY` to a Developer ID Application identity and `DAYLINE_NOTARY_PROFILE` to a notarytool Keychain profile. [Apple notarization guide](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 

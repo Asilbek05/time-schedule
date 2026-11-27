@@ -103,6 +103,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .hero-copy > p { margin: .93rem auto 0; color: var(--muted); font-size: clamp(1rem, 2vw, 1.16rem); line-height: 1.57; }
 .hero-actions { display: grid; justify-items: center; gap: .6rem; margin-top: 1.32rem; }
 .requirements { color: var(--muted); font-size: .82rem; }
+.file-preview-help { color: var(--green); font-size: .82rem; text-decoration: underline; text-underline-offset: .2em; }
 
 .desktop {
   overflow: hidden;

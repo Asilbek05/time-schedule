@@ -193,10 +193,7 @@ showModules(!window.matchMedia("(max-width: 44rem)").matches);
 updateModules();
 
 if (window.location.protocol === "file:") {
-  const hostedInstaller = "https://dayline-mac-planner.flaredcart16.chatgpt.site/Dayline.dmg";
-  document.querySelectorAll("[data-download]").forEach((link) => {
-    link.href = hostedInstaller;
-    link.removeAttribute("download");
+  document.querySelectorAll("[data-local-note]").forEach((note) => {
+    note.hidden = false;
   });
-  document.querySelector("[data-local-note]").hidden = false;
 }
