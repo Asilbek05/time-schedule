@@ -4,7 +4,7 @@ Dayline is a native macOS menu bar app with a weekly planner, focus sessions, an
 
 ## Install
 
-Open [Dayline.dmg](landing/Dayline.dmg) in Finder, drag Dayline into Applications, and open it from there. Click the clock in the menu bar. Press **⌘N** to add a task or **⌥⌘S** to capture an area as a task. In the editor, set a title, description, schedule, and status, and capture, paste, drop, or choose an image. Open **Modules** to toggle Planner, Focus, and Reminders or pause Dayline.
+Open [Dayline.dmg](landing/Dayline.dmg) in Finder, drag Dayline into Applications, and open it from there. Click the Dayline icon — a sun over a horizon line — in the menu bar. Press **⌘N** to add a task or **⌥⌘S** to capture an area as a task. In the editor, set a title, description, schedule, and status, and capture, paste, drop, or choose an image. Open **Modules** to toggle Planner, Focus, and Reminders or pause Dayline.
 
 Dayline requests Screen Recording access when you choose **Capture Area**. You can also copy a portion of the screen with **⌃⇧⌘4** and click **Paste** in the editor. Task attachments stay on your Mac.
 

@@ -10,7 +10,8 @@
   <meta property="og:description" content="Plan the week, protect time to focus, and turn any part of your screen into a task — right from the Mac menu bar.">
   <meta property="og:image" content="assets/coast.jpg">
   <meta property="og:type" content="website">
-  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="alternate icon" href="assets/icon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +23,15 @@
 <body id="top">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></symbol>
+      <mask id="mark-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><circle cx="15.49" cy="9.3" r="3.73" fill="#000"/></mask>
+      <symbol id="i-mark" viewBox="0 0 24 24">
+        <g mask="url(#mark-cut)" fill="none" stroke="currentColor" stroke-linecap="round">
+          <path d="M2.13 16.8H21.87" stroke-width="2.27"/>
+          <path d="M3.73 16.8A8.27 8.27 0 0 1 15.49 9.3" stroke-width="2"/>
+          <path d="M15.49 9.3A8.27 8.27 0 0 1 20.27 16.8" stroke-width="2" stroke-opacity=".45"/>
+        </g>
+        <circle cx="15.49" cy="9.3" r="2.67" fill="currentColor" stroke="none"/>
+      </symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.5M7 10.5l5 5 5-5M5 20h14"/></symbol>
       <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
       <symbol id="i-viewfinder" viewBox="0 0 24 24"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><circle cx="12" cy="12" r="2.6"/></symbol>
@@ -70,7 +79,7 @@
   <header class="site-header" id="site-header">
     <div class="shell header-inner">
       <a class="brand" href="#top" aria-label="Dayline home">
-        <img src="assets/icon.png" alt="" width="30" height="30">
+        <img class="logo" src="assets/favicon.svg" alt="" width="30" height="30">
         <span>Dayline</span>
       </a>
       <nav class="nav" aria-label="Main">
@@ -122,7 +131,7 @@
                 </div>
                 <div class="mac-bar-r">
                   <button type="button" class="mac-item" id="mb-dayline" aria-expanded="true" aria-controls="pop" aria-label="Dayline menu bar item">
-                    <svg class="ic" id="mb-icon" aria-hidden="true"><use href="#i-clock"/></svg>
+                    <svg class="ic" id="mb-icon" aria-hidden="true"><use href="#i-mark"/></svg>
                     <span id="mb-text" class="mono" hidden></span>
                   </button>
                   <svg class="ic mac-glyph opt" aria-hidden="true"><use href="#i-wifi"/></svg>
@@ -140,7 +149,7 @@
 
               <p class="pop-hint" id="pop-hint" hidden>
                 <svg class="ic" aria-hidden="true"><use href="#i-arrow-r"/></svg>
-                Click the clock in the menu bar
+                Click Dayline in the menu bar
               </p>
 
               <div class="pop" id="pop" role="region" aria-label="Dayline">
@@ -387,12 +396,12 @@
           </li>
           <li class="step" data-reveal>
             <div class="step-art art-bar" aria-hidden="true">
-              <div class="art-menubar"><span></span><span></span><i><svg class="ic"><use href="#i-clock"/></svg></i><span class="mono">9:41</span></div>
+              <div class="art-menubar"><span></span><span></span><i><svg class="ic"><use href="#i-mark"/></svg></i><span class="mono">9:41</span></div>
               <div class="art-pop"></div>
             </div>
             <span class="step-n">03</span>
-            <h3>Click the clock</h3>
-            <p>Dayline lives in your menu bar. Press <kbd>⌘</kbd><kbd>N</kbd> to add your first task.</p>
+            <h3>Click Dayline in the menu bar</h3>
+            <p>Look for the sun on the horizon at the top of your screen. Press <kbd>⌘</kbd><kbd>N</kbd> to add your first task.</p>
           </li>
         </ol>
         <div class="install-cta" data-reveal>
@@ -445,7 +454,7 @@
     <section class="final" aria-labelledby="final-title">
       <div class="shell">
         <div class="final-card" data-reveal>
-          <img class="final-icon" src="assets/icon.png" alt="" width="84" height="84">
+          <img class="final-icon" src="assets/icon.png" alt="" width="104" height="104">
           <h2 id="final-title">Tomorrow starts<br><em>with a plan.</em></h2>
           <p>Free up your head. Put the day where you can see it.</p>
           <a class="btn btn-primary" href="Dayline.dmg" download>
@@ -459,7 +468,7 @@
 
   <footer class="site-footer">
     <div class="shell footer-inner">
-      <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="26" height="26"><span>Dayline</span></a>
+      <a class="brand" href="#top"><img class="logo" src="assets/favicon.svg" alt="" width="26" height="26"><span>Dayline</span></a>
       <nav class="footer-nav" aria-label="Footer">
         <a href="#features">Features</a>
         <a href="#shortcuts">Shortcuts</a>

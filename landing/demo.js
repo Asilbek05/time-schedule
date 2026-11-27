@@ -141,7 +141,7 @@ $("#mac-clock").textContent = `${fmt(today, {weekday: "short", month: "short", d
 /* ---------- Views ---------- */
 function homeView() {
   const s = state;
-  let html = `<div class="p-toolbar"><span class="p-logo">${icon("clock")}</span><strong>Dayline</strong><span class="spacer"></span>
+  let html = `<div class="p-toolbar"><img class="p-logo" src="assets/favicon.svg" alt="" width="32" height="32"><strong>Dayline</strong><span class="spacer"></span>
     <button type="button" class="g-btn" data-act="modules" data-k="modules" title="Modules (⌘,)">${icon("grid")}Modules</button></div>`;
 
   if (!s.enabled) {
@@ -320,7 +320,7 @@ function findTask(id) {
 function renderMenubar() {
   const f = state.focus;
   const showTimer = state.enabled && state.focusOn && (f.status === "running" || f.status === "paused");
-  mbIcon.setAttribute("href", !state.enabled ? "#i-pause-circle" : showTimer ? (f.status === "paused" ? "#i-pause-circle" : "#i-timer") : "#i-clock");
+  mbIcon.setAttribute("href", !state.enabled ? "#i-pause-circle" : showTimer ? (f.status === "paused" ? "#i-pause-circle" : "#i-timer") : "#i-mark");
   mbText.hidden = !showTimer;
   if (showTimer) mbText.textContent = clock(currentRemaining());
   mbItem.setAttribute("aria-expanded", String(state.open));

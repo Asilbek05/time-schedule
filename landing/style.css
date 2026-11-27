@@ -152,7 +152,7 @@ kbd {
 }
 .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 4.25rem; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 650; font-size: 1.12rem; letter-spacing: -.03em; }
-.brand img { filter: drop-shadow(0 3px 10px rgba(112,224,199,.3)); }
+.brand .logo { border-radius: 23%; box-shadow: 0 4px 16px -4px rgba(244,179,156,.45), 0 0 0 1px rgba(255,255,255,.06); }
 .nav { display: flex; gap: .25rem; padding: .3rem; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.025); }
 .nav a { padding: .38rem .85rem; border-radius: 999px; font-size: .88rem; color: var(--muted); transition: color .2s, background .2s; }
 .nav a:hover { color: var(--text); background: rgba(255,255,255,.06); }
@@ -331,7 +331,7 @@ kbd {
   font-size: 12.5px;
   font-weight: 600;
 }
-.mac-item .ic { font-size: 15px; stroke-width: 1.8; }
+.mac-item .ic { font-size: 17px; }
 .mac-item:hover, .mac-item[aria-expanded="true"] { background: rgba(255,255,255,.22); }
 .mac-item.is-nudge { animation: nudge 1.6s var(--ease) infinite; }
 @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(112,224,199,.0); } 50% { box-shadow: 0 0 0 4px rgba(112,224,199,.45); } }
@@ -455,16 +455,7 @@ kbd {
 .spacer { flex: 1; }
 
 .p-toolbar { display: flex; align-items: center; gap: 10px; }
-.p-logo {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  color: var(--ink);
-  background: linear-gradient(135deg, #fff, #b0f2db);
-}
-.p-logo .ic { font-size: 17px; stroke-width: 1.9; }
+.p-logo { display: block; width: 32px; height: 32px; border-radius: 7px; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .p-toolbar strong { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 
 .p-datehead { display: flex; align-items: center; gap: 8px; }
