@@ -7,12 +7,12 @@ mkdir -p "$release"
 work="$(mktemp -d "$release/.build.XXXXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
-app="$work/Vaqt.app"
+app="$work/Dayline.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$work/AppIcon.iconset" "$work/module-cache"
 export CLANG_MODULE_CACHE_PATH="$work/module-cache"
 
-if [[ -n "${VAQT_NOTARY_PROFILE:-}" && -z "${VAQT_SIGN_IDENTITY:-}" ]]; then
-    echo "VAQT_NOTARY_PROFILE requires VAQT_SIGN_IDENTITY." >&2
+if [[ -n "${DAYLINE_NOTARY_PROFILE:-}" && -z "${DAYLINE_SIGN_IDENTITY:-}" ]]; then
+    echo "DAYLINE_NOTARY_PROFILE requires DAYLINE_SIGN_IDENTITY." >&2
     exit 1
 fi
 
@@ -21,9 +21,9 @@ plutil -lint "$app/Contents/Info.plist"
 sdk="$(xcrun --sdk macosx --show-sdk-path)"
 for arch in arm64 x86_64; do
     xcrun swiftc -sdk "$sdk" -target "$arch-apple-macos14.0" -swift-version 5 -O -whole-module-optimization \
-        -module-name Vaqt -parse-as-library "$root"/Sources/Vaqt/*.swift -o "$work/Vaqt-$arch"
+        -module-name Dayline -parse-as-library "$root"/Sources/Dayline/*.swift -o "$work/Dayline-$arch"
 done
-xcrun lipo -create "$work/Vaqt-arm64" "$work/Vaqt-x86_64" -output "$app/Contents/MacOS/Vaqt"
+xcrun lipo -create "$work/Dayline-arm64" "$work/Dayline-x86_64" -output "$app/Contents/MacOS/Dayline"
 
 xcrun swift "$root/scripts/draw-icon.swift" "$work/icon.png"
 for size in 16 32 128 256 512; do
@@ -33,29 +33,29 @@ for size in 16 32 128 256 512; do
 done
 iconutil -c icns "$work/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 
-if [[ -n "${VAQT_SIGN_IDENTITY:-}" ]]; then
-    codesign --force --options runtime --timestamp --sign "$VAQT_SIGN_IDENTITY" "$app"
+if [[ -n "${DAYLINE_SIGN_IDENTITY:-}" ]]; then
+    codesign --force --options runtime --timestamp --sign "$DAYLINE_SIGN_IDENTITY" "$app"
 else
     codesign --force --sign - "$app"
 fi
 codesign --verify --strict "$app"
 
 mkdir "$work/disk"
-ditto "$app" "$work/disk/Vaqt.app"
+ditto "$app" "$work/disk/Dayline.app"
 ln -s /Applications "$work/disk/Applications"
-hdiutil create -volname Vaqt -srcfolder "$work/disk" -fs HFS+ -format UDZO "$work/Vaqt.dmg"
+hdiutil create -volname Dayline -srcfolder "$work/disk" -fs HFS+ -format UDZO "$work/Dayline.dmg"
 
-if [[ -n "${VAQT_SIGN_IDENTITY:-}" ]]; then
-    codesign --timestamp --sign "$VAQT_SIGN_IDENTITY" "$work/Vaqt.dmg"
+if [[ -n "${DAYLINE_SIGN_IDENTITY:-}" ]]; then
+    codesign --timestamp --sign "$DAYLINE_SIGN_IDENTITY" "$work/Dayline.dmg"
 fi
-if [[ -n "${VAQT_NOTARY_PROFILE:-}" ]]; then
-    xcrun notarytool submit "$work/Vaqt.dmg" --keychain-profile "$VAQT_NOTARY_PROFILE" --wait
-    xcrun stapler staple "$work/Vaqt.dmg"
-    xcrun stapler validate "$work/Vaqt.dmg"
+if [[ -n "${DAYLINE_NOTARY_PROFILE:-}" ]]; then
+    xcrun notarytool submit "$work/Dayline.dmg" --keychain-profile "$DAYLINE_NOTARY_PROFILE" --wait
+    xcrun stapler staple "$work/Dayline.dmg"
+    xcrun stapler validate "$work/Dayline.dmg"
 fi
 
-rm -rf "$release/Vaqt.app"
-mv "$app" "$release/Vaqt.app"
-mv -f "$work/Vaqt.dmg" "$release/Vaqt.dmg"
-cp "$release/Vaqt.dmg" "$root/landing/Vaqt.dmg"
-printf 'DMG: %s\n' "$release/Vaqt.dmg"
+rm -rf "$release/Dayline.app"
+mv "$app" "$release/Dayline.app"
+mv -f "$work/Dayline.dmg" "$release/Dayline.dmg"
+cp "$release/Dayline.dmg" "$root/landing/Dayline.dmg"
+printf 'DMG: %s\n' "$release/Dayline.dmg"

@@ -2,11 +2,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "Vaqt",
+    name: "Dayline",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "Vaqt", targets: ["Vaqt"])],
+    products: [.executable(name: "Dayline", targets: ["Dayline"])],
     targets: [
-        .executableTarget(name: "Vaqt"),
-        .testTarget(name: "VaqtTests", dependencies: ["Vaqt"])
+        .executableTarget(name: "Dayline"),
+        .testTarget(name: "DaylineTests", dependencies: ["Dayline"])
     ]
 )

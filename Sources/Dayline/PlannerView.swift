@@ -35,7 +35,7 @@ struct PlannerView: View {
                     Text(error).frame(maxWidth: .infinity, alignment: .leading)
                     Button { store.error = nil } label: { Image(systemName: "xmark") }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Xabarni yopish")
+                        .accessibilityLabel("Dismiss error")
                 }
                 .font(.caption)
                 .padding(12)
@@ -61,7 +61,7 @@ struct PlannerView: View {
                     .foregroundStyle(.white)
                     .frame(width: 28, height: 28)
                     .background(accent, in: RoundedRectangle(cornerRadius: 8))
-                Text("Vaqt").font(.system(size: 16, weight: .bold))
+                Text("Dayline").font(.system(size: 16, weight: .bold))
                 Spacer()
                 Button {
                     page = .settings
@@ -70,8 +70,8 @@ struct PlannerView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .help("Sozlamalar")
-                .accessibilityLabel("Sozlamalar")
+                .help("Settings")
+                .accessibilityLabel("Settings")
             }
 
             Divider()
@@ -80,10 +80,7 @@ struct PlannerView: View {
             if blocks.isEmpty {
                 VStack(spacing: 6) {
                     Image(systemName: "calendar").font(.title2).foregroundStyle(accent)
-                    Text("Kuningiz hali bo‘sh").font(.system(size: 14, weight: .semibold))
-                    Text("Muhim ish uchun vaqt ajrating.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text("No time blocks").font(.system(size: 14, weight: .semibold))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 25)
@@ -92,8 +89,8 @@ struct PlannerView: View {
                 HStack(spacing: 10) {
                     let completed = blocks.filter(\.isComplete).count
                     ProgressView(value: Double(completed), total: Double(blocks.count))
-                        .accessibilityLabel("Kun rejasi")
-                    Text("\(completed) / \(blocks.count) bajarildi")
+                        .accessibilityLabel("Daily progress")
+                    Text("\(completed) of \(blocks.count) complete")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize()
@@ -106,6 +103,10 @@ struct PlannerView: View {
                             } edit: {
                                 page = .editor(BlockDraft(day: day, block: block))
                             }
+                            .contextMenu {
+                                Button("Start Focus") { store.startFocus(for: block) }
+                                    .disabled(!store.canEdit || block.isComplete || store.schedule.focus?.isFinished == false)
+                            }
                         }
                     }
                 }
@@ -116,7 +117,7 @@ struct PlannerView: View {
             Button {
                 page = .editor(BlockDraft(day: day))
             } label: {
-                Label("Vaqt bloki qo‘shish", systemImage: "plus")
+                Label("Add Time Block", systemImage: "plus")
                     .font(.system(size: 13, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 9)
@@ -133,22 +134,24 @@ struct PlannerView: View {
     private var dayHeader: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(isToday ? "Bugungi reja" : "Kun rejasi")
+                Text(isToday ? "Today’s plan" : "Daily plan")
                     .font(.system(size: 23, weight: .bold))
                     .accessibilityAddTraits(.isHeader)
-                Text(day.formatted(.dateTime.day().month(.wide).weekday(.wide).locale(Locale(identifier: "uz_Latn_UZ"))))
+                Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(plannerLocale)))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
             Spacer()
             if !isToday {
-                Button("Bugun") { chosenDay = nil }
+                Button("Today") { chosenDay = nil }
                     .buttonStyle(.borderless)
                     .font(.caption)
             }
             HStack(spacing: 0) {
-                dayButton("chevron.left", label: "Oldingi kun", offset: -1)
-                dayButton("chevron.right", label: "Keyingi kun", offset: 1)
+                dayButton("chevron.left", label: "Previous day", offset: -1)
+                    .keyboardShortcut(.leftArrow, modifiers: .option)
+                dayButton("chevron.right", label: "Next day", offset: 1)
+                    .keyboardShortcut(.rightArrow, modifiers: .option)
             }
             .background(.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 8))
         }
@@ -198,7 +201,7 @@ private struct BlockRow: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Tahrirlash")
+            .help("Edit time block")
             Button(action: toggle) {
                 Image(systemName: block.isComplete ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 18))
@@ -207,15 +210,14 @@ private struct BlockRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(block.isComplete ? "Bajarilgan belgisini olib tashlash" : "Bajarildi deb belgilash")
+            .accessibilityLabel(block.isComplete ? "Mark \(block.title) incomplete" : "Mark \(block.title) complete")
         }
         .padding(.horizontal, 10)
         .background(active ? accent.opacity(0.12) : .primary.opacity(0.038), in: RoundedRectangle(cornerRadius: 9))
     }
 
     private func timeLabel(_ date: Date) -> String {
-        date.formatted(.verbatim("\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)",
-                                 locale: Locale(identifier: "uz_Latn_UZ"), timeZone: .current, calendar: .current))
+        date.formatted(.dateTime.hour().minute().locale(plannerLocale))
     }
 }
 
@@ -227,7 +229,7 @@ private struct FocusCard: View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 7) {
                 Image(systemName: "timer").foregroundStyle(Color(red: 0.76, green: 0.71, blue: 1))
-                Text(focus?.isFinished == true ? "Fokus yakunlandi" : "Fokus taymeri")
+                Text(focus?.isFinished == true ? "Focus complete" : "Focus timer")
                     .font(.system(size: 12, weight: .semibold))
                 Spacer()
                 if let focus, !focus.isFinished {
@@ -235,8 +237,8 @@ private struct FocusCard: View {
                         Image(systemName: "xmark").padding(4)
                     }
                     .buttonStyle(.plain)
-                    .help("Seansni tugatish")
-                    .accessibilityLabel("Seansni tugatish")
+                    .help("End session")
+                    .accessibilityLabel("End session")
                 }
             }
             HStack(alignment: .center) {
@@ -253,34 +255,24 @@ private struct FocusCard: View {
                 }
                 Spacer(minLength: 8)
                 if let focus, !focus.isFinished {
-                    let isPaused: Bool = {
-                        if case .paused = focus.status { return true }
-                        return false
-                    }()
-                    actionButton(isPaused ? "Davom etish" : "Pauza", icon: isPaused ? "play.fill" : "pause.fill") {
+                    actionButton(focus.isPaused ? "Resume" : "Pause", icon: focus.isPaused ? "play.fill" : "pause.fill") {
                         store.toggleFocusPause()
                     }
                 } else {
-                    if focus == nil {
-                        Menu {
-                            ForEach([15, 25, 45, 60], id: \.self) { minutes in
-                                Button("\(minutes) daqiqa") { store.setFocusMinutes(minutes) }
-                            }
-                        } label: {
-                            Image(systemName: "slider.horizontal.3")
+                    Menu {
+                        ForEach([15, 25, 45, 60], id: \.self) { minutes in
+                            Button("\(minutes) min") { store.setFocusMinutes(minutes) }
                         }
-                        .menuStyle(.borderlessButton)
-                        .menuIndicator(.hidden)
-                        .fixedSize()
-                        .accessibilityLabel("Fokus davomiyligi")
-                        .disabled(!store.canEdit)
+                    } label: {
+                        Text("\(store.schedule.focusMinutes) min")
+                            .font(.caption.weight(.semibold))
                     }
-                    actionButton(focus == nil ? "Boshlash" : "Yangi seans", icon: "play.fill") {
-                        if focus == nil {
-                            store.startFocus()
-                        } else {
-                            store.clearFocus()
-                        }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .accessibilityLabel("Focus duration")
+                    .disabled(!store.canEdit)
+                    actionButton(focus == nil ? "Start" : "Start again", icon: "play.fill") {
+                        store.startFocus()
                     }
                 }
             }
@@ -318,55 +310,49 @@ private struct BlockEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
-            PageHeader(title: draft.original == nil ? "Yangi vaqt bloki" : "Blokni tahrirlash", close: close)
+            PageHeader(title: draft.original == nil ? "New Time Block" : "Edit Time Block", close: close)
             Divider()
-            Text("Nima qilasiz?").font(.system(size: 13, weight: .semibold))
+            Text("Title").font(.system(size: 13, weight: .semibold))
                 .padding(.bottom, -8)
-            TextField("Masalan, haftalik hisobot", text: $draft.title)
+            TextField("Weekly report", text: $draft.title)
                 .textFieldStyle(.roundedBorder)
-                .accessibilityLabel("Blok nomi")
+                .accessibilityLabel("Title")
                 .focused($titleFocused)
                 .onSubmit(save)
             HStack {
-                DatePicker("Boshlanish", selection: $draft.start, displayedComponents: .hourAndMinute)
+                DatePicker("Start", selection: $draft.start, displayedComponents: .hourAndMinute)
                 Spacer()
-                DatePicker("Tugash", selection: $draft.end, displayedComponents: .hourAndMinute)
+                DatePicker("End", selection: $draft.end, displayedComponents: .hourAndMinute)
             }
-            Picker("Turkum", selection: $draft.category) {
+            Picker("Category", selection: $draft.category) {
                 ForEach(BlockCategory.allCases) { category in
                     Text(category.name).tag(category)
                 }
             }
             if !draft.timeIsValid {
-                Text("Tugash vaqti boshlanishdan keyin bo‘lishi kerak.")
+                Text("End time must be after the start time on the same day.")
                     .font(.caption)
                     .foregroundStyle(.red)
             }
             Divider()
             if confirmDelete, let block = draft.original {
-                Text("«\(block.title)» bloki o‘chirilsinmi?")
+                Text("Delete “\(block.title)”?")
                 HStack {
-                    Button("Bekor qilish") { confirmDelete = false }
+                    Button("Cancel") { confirmDelete = false }
                     Spacer()
-                    Button("O‘chirish", role: .destructive) {
+                    Button("Delete", role: .destructive) {
                         if store.delete(block) { close() }
                     }
                 }
             } else {
                 HStack {
-                    if let block = draft.original, store.canEdit {
+                    if draft.original != nil, store.canEdit {
                         Button { confirmDelete = true } label: { Image(systemName: "trash") }
-                            .help("Blokni o‘chirish")
-                            .accessibilityLabel("Blokni o‘chirish")
-                        if !block.isComplete, store.schedule.focus?.isFinished != false {
-                            Button("Fokusni boshlash") {
-                                store.startFocus(for: block)
-                                close()
-                            }
-                        }
+                            .help("Delete time block")
+                            .accessibilityLabel("Delete time block")
                     }
                     Spacer()
-                    Button("Saqlash", action: save)
+                    Button("Save", action: save)
                         .buttonStyle(.borderedProminent)
                         .disabled(!store.canEdit || !draft.isValid)
                 }
@@ -390,34 +376,34 @@ private struct PlannerSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PageHeader(title: "Sozlamalar", close: close)
+            PageHeader(title: "Settings", close: close)
             Divider()
-            Toggle("Eslatmalar", isOn: Binding(
+            Toggle("Reminders", isOn: Binding(
                 get: { store.schedule.reminders },
                 set: { store.setReminders($0) }
             ))
             .toggleStyle(.switch)
             .disabled(!store.canEdit || store.isChangingReminders)
             Text(store.authorization == .denied
-                 ? "macOS bildirishnomalarni bloklagan. System Settings → Notifications bo‘limida Vaqtga ruxsat bering."
-                 : "Vaqt bloki boshlanganda va fokus seansi tugaganda bildirishnoma oling.")
+                 ? "Allow Dayline notifications in System Settings."
+                 : "Get notified when a time block starts or a focus session ends.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Divider()
-            Toggle("Mac’ga kirganda ochish", isOn: Binding(
+            Toggle("Open at login", isOn: Binding(
                 get: { loginStatus == .enabled || loginStatus == .requiresApproval },
                 set: setLogin
             ))
             .toggleStyle(.switch)
             if loginStatus == .requiresApproval {
-                Button("Login Items sozlamalarini ochish") { SMAppService.openSystemSettingsLoginItems() }
+                Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
                     .buttonStyle(.link)
             }
             if let loginError {
                 Text(loginError).font(.caption).foregroundStyle(.red)
             }
             Divider()
-            Button("Vaqtni yopish") { NSApplication.shared.terminate(nil) }
+            Button("Quit Dayline") { NSApplication.shared.terminate(nil) }
         }
         .padding(16)
         .onAppear { store.refresh() }
@@ -435,7 +421,7 @@ private struct PlannerSettings: View {
             }
             loginError = nil
         } catch {
-            loginError = "Avtomatik ochish sozlamasi saqlanmadi. Vaqtni Applications papkasidan oching."
+            loginError = "Couldn’t change this setting. Open Dayline from Applications and try again."
         }
         loginStatus = SMAppService.mainApp.status
     }
@@ -452,7 +438,7 @@ private struct PageHeader: View {
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.escape, modifiers: [])
-            .accessibilityLabel("Orqaga")
+            .accessibilityLabel("Back")
             Text(title).font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
         }
     }

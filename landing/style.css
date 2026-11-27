@@ -128,7 +128,7 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   padding-block: 3.9rem 4.6rem;
 }
-.eyebrow, .section-label {
+.eyebrow {
   display: flex;
   align-items: center;
   gap: .49rem;
@@ -140,7 +140,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .eyebrow .clock-icon { font-size: .95rem; }
 .hero h1 {
-  font-size: clamp(3.35rem, 6.15vw, 5.55rem);
+  font-size: clamp(3.1rem, 5.15vw, 4.8rem);
   font-weight: 800;
   letter-spacing: -.047em;
   word-spacing: .035em;
@@ -171,7 +171,7 @@ h1, h2, h3, p { margin: 0; }
   padding-inline: 1rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   background: #1f194b88;
   border-bottom: 1px solid #ffffff31;
   font-size: .75rem;
@@ -319,7 +319,6 @@ h1, h2, h3, p { margin: 0; }
 
 .features { border-top: 1px solid var(--line); padding-block: 3.9rem 5rem; }
 h2 { font-size: clamp(2.25rem, 4.4vw, 3.55rem); line-height: 1.025; font-weight: 800; letter-spacing: -.043em; }
-.features h2, .install h2 { margin-top: .62rem; }
 .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; margin-top: 1.9rem; }
 .feature-card { overflow: hidden; border: 1px solid #e4dfee; border-radius: 1rem; background: #fff; }
 .feature-visual { height: 8.75rem; display: grid; align-content: center; justify-items: center; }
@@ -388,15 +387,16 @@ h2 { font-size: clamp(2.25rem, 4.4vw, 3.55rem); line-height: 1.025; font-weight:
   color: #fff;
   background: radial-gradient(ellipse at 10% 5%, #452b80, transparent 65%), #26194c;
 }
-.install .section-label, .install .requirements { color: #e0d6ff; }
 .button-light { margin-top: 1.35rem; min-height: 3.15rem; background: #efe9ff; color: #33206e; padding: .65rem 1rem; }
 .button-light:hover { background: #fff; }
 .install-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
 .install-steps li {
   position: relative;
   display: grid;
+  align-content: start;
   gap: .28rem;
-  padding: .15rem 0 .85rem 2.9rem;
+  min-height: 2.65rem;
+  padding: .44rem 0 .85rem 2.9rem;
   border-bottom: 1px solid #ffffff24;
 }
 .install-steps li:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -434,7 +434,6 @@ h2 { font-size: clamp(2.25rem, 4.4vw, 3.55rem); line-height: 1.025; font-weight:
 .questions p { padding: 0 1.45rem .95rem 0; color: var(--muted); line-height: 1.55; }
 .site-footer { border-top: 1px solid var(--line); }
 .footer-inner { min-height: 5.4rem; }
-.footer-inner p { color: var(--muted); font-size: .875rem; }
 
 @media (max-width: 64rem) {
   .wrap { width: min(var(--width), calc(100% - 3.25rem)); }
@@ -442,7 +441,7 @@ h2 { font-size: clamp(2.25rem, 4.4vw, 3.55rem); line-height: 1.025; font-weight:
   .hero-preview { min-height: 29rem; }
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 52rem) {
   .hero { grid-template-columns: 1fr; padding-block: 2.8rem 3.2rem; gap: 2rem; }
   .hero h1 { font-size: clamp(3.4rem, 9.5vw, 5.15rem); }
   .hero-actions { margin-top: 1.3rem; }
@@ -455,7 +454,7 @@ h2 { font-size: clamp(2.25rem, 4.4vw, 3.55rem); line-height: 1.025; font-weight:
 @media (max-width: 37rem) {
   .wrap { width: calc(100% - 2rem); }
   .header-inner { min-height: 4.1rem; }
-  .header-inner nav, .footer-inner p { display: none; }
+  .header-inner nav { display: none; }
   .hero h1 { font-size: clamp(2.65rem, 12vw, 4.1rem); }
   .hero-actions { gap: .85rem; }
   .hero-preview { border-radius: 1rem; }

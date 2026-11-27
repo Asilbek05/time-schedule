@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Vaqt
+@testable import Dayline
 
 struct ScheduleTests {
     @Test
@@ -9,9 +9,9 @@ struct ScheduleTests {
         calendar.timeZone = TimeZone(identifier: "Asia/Tashkent")!
         let day = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 27, hour: 23, minute: 59)))
         var draft = BlockDraft(day: day, now: day, calendar: calendar)
-        draft.title = "  Hisobot  "
+        draft.title = "  Report  "
         let block = try #require(draft.makeBlock())
-        #expect(block.title == "Hisobot")
+        #expect(block.title == "Report")
         #expect(calendar.isDate(block.start, inSameDayAs: day))
         #expect(calendar.isDate(block.end, inSameDayAs: day))
         #expect(block.end.timeIntervalSince(block.start) == 30 * 60)
@@ -22,7 +22,7 @@ struct ScheduleTests {
     @Test
     func testPausedFocusPreservesRemainingTimeAndFinishesAtItsDeadline() {
         let start = Date(timeIntervalSince1970: 10_000)
-        var focus = FocusSession(title: "O‘qish", minutes: 25, now: start)
+        var focus = FocusSession(title: "Study", minutes: 25, now: start)
         focus.togglePause(at: start.addingTimeInterval(60))
         let resume = start.addingTimeInterval(3_600)
         #expect(focus.remaining(at: resume) == 24 * 60)
@@ -39,11 +39,11 @@ struct ScheduleTests {
         var schedule = try file.load()
         let day = Calendar.current.startOfDay(for: .now).addingTimeInterval(12 * 3_600)
         let morning = TimeBlock(
-            id: UUID(), title: "Hisobot", start: day, end: day.addingTimeInterval(1_800),
+            id: UUID(), title: "Report", start: day, end: day.addingTimeInterval(1_800),
             category: .work, isComplete: true
         )
         let afternoon = TimeBlock(
-            id: UUID(), title: "Kitob", start: day.addingTimeInterval(3_600), end: day.addingTimeInterval(5_400),
+            id: UUID(), title: "Reading", start: day.addingTimeInterval(3_600), end: day.addingTimeInterval(5_400),
             category: .study, isComplete: false
         )
         schedule.blocks = [afternoon, morning]

@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="uz">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Vaqt — Mac menyu satrida ishlaydigan kun rejalagichi. Vaqt bloklari, eslatmalar va fokus taymeri bir joyda.">
+  <meta name="description" content="Plan your day with time blocks, focus sessions, and reminders from the Mac menu bar.">
   <meta name="theme-color" content="#faf9fe">
-  <title>Vaqt — Mac uchun kun rejalagichi</title>
+  <title>Dayline — Daily planning for Mac</title>
   <link rel="icon" href="assets/icon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <script src="demo.js" defer></script>
 </head>
-<body id="bosh">
+<body id="top">
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#bosh">
+      <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>
-        Vaqt
+        Dayline
       </a>
-      <nav aria-label="Asosiy bo‘limlar">
-        <a href="#imkoniyatlar">Imkoniyatlar</a>
-        <a href="#ornatish">O‘rnatish</a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
       </nav>
-      <a class="button button-small" href="Vaqt.dmg" download>
-        <i class="download-icon" aria-hidden="true"></i> Yuklab olish
+      <a class="button button-small" href="Dayline.dmg" download>
+        <i class="download-icon" aria-hidden="true"></i> Download
       </a>
     </div>
   </header>
@@ -30,76 +30,74 @@
   <main>
     <section class="wrap hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><i class="clock-icon" aria-hidden="true"></i> Mac menyu satri uchun</p>
-        <h1 id="hero-title">Vaqt sizning <em>qo‘lingizda.</em></h1>
-        <p class="hero-description">Muhim ishlar uchun vaqt ajrating, ularni bir qarashda ko‘ring va fokusni yo‘qotmay ishlang.</p>
+        <p class="eyebrow"><i class="clock-icon" aria-hidden="true"></i> A macOS menu bar app</p>
+        <h1 id="hero-title">Plan your day. <em>Find your focus.</em></h1>
+        <p class="hero-description">Block out your schedule and keep your next task and focus timer one click away.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="Vaqt.dmg" download>
-            <i class="download-icon" aria-hidden="true"></i> Mac uchun yuklab olish
+          <a class="button button-primary" href="Dayline.dmg" download>
+            <i class="download-icon" aria-hidden="true"></i> Download for Mac
           </a>
-          <a class="text-link" href="#ornatish">Qanday o‘rnatiladi?</a>
+          <a class="text-link" href="#install">Installation</a>
         </div>
-        <p class="requirements">macOS 14+ <span aria-hidden="true">·</span> Apple Silicon va Intel</p>
+        <p class="requirements">macOS 14+ <span aria-hidden="true">·</span> Apple Silicon and Intel</p>
       </div>
 
-      <div class="hero-preview" aria-label="Vaqtning interaktiv demosi">
+      <div class="hero-preview" aria-label="Interactive Dayline demo">
         <div class="desktop-bar" aria-hidden="true">
-          <span class="desktop-brand">Ish stoli</span>
           <span class="desktop-status">
-            <span class="desktop-selected"><i class="clock-icon"></i> Vaqt</span>
-            <span>09:41</span>
+            <span class="desktop-selected"><i class="clock-icon"></i></span>
+            <span>9:41 AM</span>
           </span>
         </div>
         <div class="demo-window">
           <div class="demo-header">
-            <span class="demo-brand"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span> Vaqt</span>
-            <span class="demo-label">Interaktiv demo</span>
+            <span class="demo-brand"><span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span> Dayline</span>
+            <span class="demo-label">Interactive demo</span>
           </div>
           <div class="demo-day">
             <div>
-              <p class="demo-title" id="demo-title">Bugungi reja</p>
-              <p class="demo-date" id="demo-date">Seshanba, 12-may</p>
+              <p class="demo-title" id="demo-title">Today’s plan</p>
+              <p class="demo-date" id="demo-date" aria-live="polite">Tuesday, May 12</p>
             </div>
             <div class="demo-arrows" data-demo-controls hidden>
-              <button type="button" id="day-prev" aria-label="Oldingi kun"><i class="chevron left" aria-hidden="true"></i></button>
-              <button type="button" id="day-next" aria-label="Keyingi kun"><i class="chevron" aria-hidden="true"></i></button>
+              <button type="button" id="day-prev" aria-label="Previous day"><i class="chevron left" aria-hidden="true"></i></button>
+              <button type="button" id="day-next" aria-label="Next day"><i class="chevron" aria-hidden="true"></i></button>
             </div>
           </div>
           <div class="demo-progress" aria-live="polite">
-            <progress id="demo-progress" max="3" value="1" aria-label="Kun rejasi"></progress>
-            <span id="demo-count">1 / 3 bajarildi</span>
+            <progress id="demo-progress" max="3" value="1" aria-label="Daily progress"></progress>
+            <span id="demo-count">1 of 3 complete</span>
           </div>
           <ul class="demo-tasks" id="demo-tasks">
             <li class="demo-task is-done">
               <span class="task-stripe"></span>
-              <span class="task-copy"><strong>Kun rejasini tuzish</strong><small>09:00 – 09:30 · Ish</small></span>
+              <span class="task-copy"><strong>Plan the day</strong><small>9:00–9:30 AM · Work</small></span>
               <span class="task-check" aria-hidden="true"></span>
             </li>
             <li class="demo-task is-current">
               <span class="task-stripe"></span>
-              <span class="task-copy"><strong>Loyiha ustida ishlash</strong><small>09:30 – 11:00 · Ish</small></span>
+              <span class="task-copy"><strong>Project work</strong><small>9:30–11:00 AM · Work</small></span>
               <span class="task-check" aria-hidden="true"></span>
             </li>
             <li class="demo-task">
               <span class="task-stripe" data-color="green"></span>
-              <span class="task-copy"><strong>Sayr va tanaffus</strong><small>11:00 – 11:30 · Shaxsiy</small></span>
+              <span class="task-copy"><strong>Go for a walk</strong><small>11:00–11:30 AM · Personal</small></span>
               <span class="task-check" aria-hidden="true"></span>
             </li>
           </ul>
           <div class="demo-focus">
             <div>
-              <span class="focus-label"><i class="clock-icon" aria-hidden="true"></i> Fokus taymeri</span>
+              <span class="focus-label"><i class="clock-icon" aria-hidden="true"></i> Focus timer</span>
               <p class="focus-time" id="focus-time">25:00</p>
             </div>
-            <button type="button" id="focus-button" data-demo-controls hidden><i class="play-icon" aria-hidden="true"></i><span>Boshlash</span></button>
+            <button type="button" id="focus-button" data-demo-controls hidden><i class="play-icon" aria-hidden="true"></i><span>Start</span></button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="wrap features" id="imkoniyatlar" aria-labelledby="features-title">
-      <p class="section-label">Imkoniyatlar</p>
-      <h2 id="features-title">Rejadan bajarishgacha.</h2>
+    <section class="wrap features" id="features" aria-labelledby="features-title">
+      <h2 id="features-title">Plan, focus, follow through.</h2>
       <div class="feature-grid">
         <article class="feature-card feature-plan">
           <div class="feature-visual plan-visual" aria-hidden="true">
@@ -108,8 +106,8 @@
             <div class="plan-line"><span>11:00</span><i></i></div>
           </div>
           <div class="feature-copy">
-            <h3>Vaqt bloklari</h3>
-            <p>Ish, o‘qish, shaxsiy rejalar va tanaffusga alohida vaqt ajrating. Bajarilgan ishlarni belgilab boring.</p>
+            <h3>Time blocks</h3>
+            <p>Set time aside for work, study, personal tasks, and breaks. Check off each block as you finish.</p>
           </div>
         </article>
         <article class="feature-card feature-focus">
@@ -117,53 +115,51 @@
             <div class="feature-dial"><span>25:00</span></div>
           </div>
           <div class="feature-copy">
-            <h3>Fokus seanslari</h3>
-            <p>15, 25, 45 yoki 60 daqiqalik seansni boshlang. Qolgan vaqt menyu satrida ko‘rinadi.</p>
+            <h3>Focus sessions</h3>
+            <p>Start a 15-, 25-, 45-, or 60-minute session and see the time remaining in your menu bar.</p>
           </div>
         </article>
         <article class="feature-card feature-reminder">
           <div class="feature-visual reminder-visual" aria-hidden="true">
             <div class="reminder-sample">
               <span class="brand-mark"><i class="clock-icon"></i></span>
-              <div><strong>Kitob o‘qish</strong><span>Vaqt bloki boshlandi.</span></div>
+              <div><strong>Read a chapter</strong><span>Your time block has started.</span></div>
             </div>
           </div>
           <div class="feature-copy">
-            <h3>Eslatmalar</h3>
-            <p>Blok boshlanishi va fokus yakunida macOS bildirishnomasini oling. Eslatmalarni sozlamalardan yoqing.</p>
+            <h3>Reminders</h3>
+            <p>Turn on macOS notifications for the start of a time block and the end of a focus session.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="wrap install" id="ornatish" aria-labelledby="install-title">
+    <section class="wrap install" id="install" aria-labelledby="install-title">
       <div class="install-panel">
         <div class="install-intro">
-          <p class="section-label">O‘rnatish</p>
-          <h2 id="install-title">Mac’ingizda sinab ko‘ring.</h2>
-          <a class="button button-light" href="Vaqt.dmg" download>
-            <i class="download-icon" aria-hidden="true"></i> Vaqt.dmg faylini yuklash
+          <h2 id="install-title">Install Dayline.</h2>
+          <a class="button button-light" href="Dayline.dmg" download>
+            <i class="download-icon" aria-hidden="true"></i> Download Dayline.dmg
           </a>
-          <p class="requirements">macOS 14 yoki yangiroq</p>
         </div>
         <ol class="install-steps">
-          <li><span class="step-number" aria-hidden="true">1</span><strong>Disk obrazini oching.</strong><span>Yuklangan Vaqt.dmg faylini ikki marta bosing.</span></li>
-          <li><span class="step-number" aria-hidden="true">2</span><strong>Vaqt’ni Applications’ga torting.</strong><span>Finder’da Vaqt ikonkasini Applications papkasiga olib o‘ting.</span></li>
-          <li><span class="step-number" aria-hidden="true">3</span><strong>Ilovani ishga tushiring.</strong><span>Applications’dan Vaqt’ni oching. Soat belgisi menyu satrida paydo bo‘ladi.</span></li>
+          <li><span class="step-number" aria-hidden="true">1</span><strong>Open Dayline.dmg.</strong></li>
+          <li><span class="step-number" aria-hidden="true">2</span><strong>Drag Dayline into Applications.</strong></li>
+          <li><span class="step-number" aria-hidden="true">3</span><strong>Open Dayline from Applications.</strong><span>Click the clock in your menu bar to open your plan.</span></li>
         </ol>
       </div>
     </section>
 
     <section class="wrap faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">Ko‘p beriladigan savollar</h2>
+      <h2 id="faq-title">Questions</h2>
       <div class="questions">
         <details>
-          <summary>Internet yoki akkaunt kerakmi?</summary>
-          <p>Yo‘q. Rejalar va fokus seansi faqat Mac’ingizda saqlanadi. Ilova internetga ulanmasdan ishlaydi.</p>
+          <summary>Do I need an account or internet access?</summary>
+          <p>Your schedule and focus session stay on your Mac. Dayline works offline without an account.</p>
         </details>
         <details>
-          <summary>Vaqt Mac yoqilganda avtomatik ochiladimi?</summary>
-          <p>Vaqt sozlamalarida «Mac’ga kirganda ochish» tugmasini yoqing. macOS qo‘shimcha ruxsat so‘rasa, uni Login Items bo‘limidan bering.</p>
+          <summary>Can Dayline open automatically?</summary>
+          <p>Turn on Open at login in Dayline settings. If macOS requests approval, enable Dayline in Login Items.</p>
         </details>
       </div>
     </section>
@@ -171,12 +167,11 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a class="brand" href="#bosh">
+      <a class="brand" href="#top">
         <span class="brand-mark" aria-hidden="true"><i class="clock-icon"></i></span>
-        Vaqt
+        Dayline
       </a>
-      <p>Mac uchun kun rejalagichi</p>
-      <a class="text-link" href="Vaqt.dmg" download>Yuklab olish</a>
+      <a class="text-link" href="Dayline.dmg" download>Download</a>
     </div>
   </footer>
 </body>

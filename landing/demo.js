@@ -1,35 +1,5 @@
 "use strict";
 
-const days = [
-  {
-    title: "Kun rejasi",
-    date: "Dushanba, 11-may",
-    tasks: [
-      { title: "Suhbatga tayyorgarlik", detail: "09:00 – 10:00 · Ish", done: true },
-      { title: "Ingliz tili", detail: "13:00 – 13:45 · O‘qish", color: "blue", done: true },
-      { title: "Mashg‘ulot", detail: "18:00 – 19:00 · Shaxsiy", color: "green", done: false },
-    ],
-  },
-  {
-    title: "Bugungi reja",
-    date: "Seshanba, 12-may",
-    tasks: [
-      { title: "Kun rejasini tuzish", detail: "09:00 – 09:30 · Ish", done: true },
-      { title: "Loyiha ustida ishlash", detail: "09:30 – 11:00 · Ish", current: true, done: false },
-      { title: "Sayr va tanaffus", detail: "11:00 – 11:30 · Shaxsiy", color: "green", done: false },
-    ],
-  },
-  {
-    title: "Kun rejasi",
-    date: "Chorshanba, 13-may",
-    tasks: [
-      { title: "Haftalik hisobot", detail: "09:00 – 10:30 · Ish", done: false },
-      { title: "Tushlik", detail: "12:00 – 12:45 · Tanaffus", color: "orange", done: false },
-      { title: "Kitob o‘qish", detail: "19:00 – 19:40 · O‘qish", color: "blue", done: false },
-    ],
-  },
-];
-
 const title = document.querySelector("#demo-title");
 const date = document.querySelector("#demo-date");
 const previousDay = document.querySelector("#day-prev");
@@ -37,13 +7,46 @@ const nextDay = document.querySelector("#day-next");
 const list = document.querySelector("#demo-tasks");
 const progress = document.querySelector("#demo-progress");
 const count = document.querySelector("#demo-count");
+
+const days = [
+  {
+    title: "Daily plan",
+    date: "Monday, May 11",
+    tasks: [
+      { title: "Prepare for a meeting", detail: "9:00–10:00 AM · Work", done: true },
+      { title: "Language practice", detail: "1:00–1:45 PM · Study", color: "blue", done: true },
+      { title: "Workout", detail: "6:00–7:00 PM · Personal", color: "green", done: false },
+    ],
+  },
+  {
+    title: title.textContent,
+    date: date.textContent,
+    tasks: Array.from(list.children, (row) => ({
+      title: row.querySelector("strong").textContent,
+      detail: row.querySelector("small").textContent,
+      color: row.querySelector(".task-stripe").dataset.color,
+      current: row.classList.contains("is-current"),
+      done: row.classList.contains("is-done"),
+    })),
+  },
+  {
+    title: "Daily plan",
+    date: "Wednesday, May 13",
+    tasks: [
+      { title: "Weekly report", detail: "9:00–10:30 AM · Work", done: false },
+      { title: "Lunch", detail: "12:00–12:45 PM · Break", color: "orange", done: false },
+      { title: "Read a chapter", detail: "7:00–7:40 PM · Study", color: "blue", done: false },
+    ],
+  },
+];
+
 let selectedDay = 1;
 
 function updateProgress(tasks) {
   const completed = tasks.filter((task) => task.done).length;
   progress.max = tasks.length;
   progress.value = completed;
-  count.textContent = `${completed} / ${tasks.length} bajarildi`;
+  count.textContent = `${completed} of ${tasks.length} complete`;
 }
 
 function renderDay() {
@@ -70,7 +73,7 @@ function renderDay() {
     const button = document.createElement("button");
     button.className = "task-toggle";
     button.type = "button";
-    button.setAttribute("aria-label", `Bajarildi deb belgilash: ${task.title}`);
+    button.setAttribute("aria-label", `Mark ${task.title} complete`);
     const check = document.createElement("span");
     check.className = "task-check";
     check.setAttribute("aria-hidden", "true");
@@ -130,7 +133,13 @@ function updateTimer() {
   const secondsText = String(seconds % 60).padStart(2, "0");
   time.textContent = `${minutesText}:${secondsText}`;
   focus.classList.toggle("is-running", deadline !== null);
-  focusText.textContent = deadline !== null ? "Pauza" : remaining === duration || remaining === 0 ? "Boshlash" : "Davom etish";
+  if (deadline !== null) {
+    focusText.textContent = "Pause";
+  } else if (remaining > 0 && remaining < duration) {
+    focusText.textContent = "Resume";
+  } else {
+    focusText.textContent = "Start";
+  }
 }
 
 focus.addEventListener("click", () => {

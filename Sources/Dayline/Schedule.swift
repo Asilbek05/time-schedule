@@ -7,10 +7,10 @@ enum BlockCategory: String, CaseIterable, Codable, Identifiable {
 
     var name: String {
         switch self {
-        case .work: "Ish"
-        case .study: "O‘qish"
-        case .personal: "Shaxsiy"
-        case .breakTime: "Tanaffus"
+        case .work: "Work"
+        case .study: "Study"
+        case .personal: "Personal"
+        case .breakTime: "Break"
         }
     }
 }
@@ -99,6 +99,11 @@ struct FocusSession: Identifiable, Codable, Equatable {
 
     var isFinished: Bool { status == .finished }
 
+    var isPaused: Bool {
+        if case .paused = status { return true }
+        return false
+    }
+
     func remaining(at date: Date) -> TimeInterval {
         switch status {
         case let .running(until): max(0, until.timeIntervalSince(date))
@@ -144,6 +149,7 @@ struct ScheduleFile {
         let folder = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: false
         )
+        // The original storage path keeps schedules available when users update.
         return Self(url: folder.appendingPathComponent("Vaqt/schedule.json"))
     }
 

@@ -25,14 +25,14 @@ final class ScheduleStore: ObservableObject {
             file = location
         } catch {
             canEdit = false
-            self.error = "Saqlangan rejani ochib bo‘lmadi. Faylni tekshirib, Vaqtni qayta oching."
+            self.error = "Couldn’t load your schedule. Restart Dayline to try again."
         }
 
         tick()
         updateFocusTimer()
-        minuteTimer = makeTimer(interval: 30) { store in
+        minuteTimer = makeTimer(interval: 60) { store in
             store.tick()
-            store.syncNotifications()
+            if store.schedule.reminders { store.syncNotifications() }
         }
         syncNotifications()
     }
@@ -60,12 +60,13 @@ final class ScheduleStore: ObservableObject {
     }
 
     func startFocus(for block: TimeBlock? = nil) {
+        tick()
         guard schedule.focus?.isFinished != false else { return }
-        let startedAt = Date()
+        let startedAt = now
         updateSchedule { schedule in
             let currentBlock = schedule.blocks(on: startedAt).first { $0.isActive(at: startedAt) }
             schedule.focus = FocusSession(
-                title: block?.title ?? currentBlock?.title ?? "Fokus vaqti",
+                title: block?.title ?? currentBlock?.title ?? "Focus session",
                 minutes: schedule.focusMinutes, now: startedAt
             )
         }
@@ -98,7 +99,7 @@ final class ScheduleStore: ObservableObject {
                 authorization = await center.notificationSettings().authorizationStatus
                 updateSchedule { $0.reminders = allowed }
             } catch {
-                self.error = "Bildirishnoma ruxsatini tekshirib bo‘lmadi."
+                self.error = "Couldn’t check notification permissions."
             }
         }
     }
@@ -116,7 +117,7 @@ final class ScheduleStore: ObservableObject {
         do {
             try file.save(updated)
         } catch {
-            self.error = "O‘zgarishni saqlab bo‘lmadi. Diskda bo‘sh joy va yozish ruxsatini tekshiring."
+            self.error = "Couldn’t save changes. Check your disk space and try again."
             return false
         }
 
@@ -198,7 +199,7 @@ final class ScheduleStore: ObservableObject {
             do {
                 try await center.add(UNNotificationRequest(identifier: reminder.id, content: content, trigger: trigger))
             } catch {
-                self.error = "Eslatmani rejalashtirib bo‘lmadi."
+                self.error = "Couldn’t schedule a reminder."
             }
         }
     }
@@ -211,11 +212,11 @@ final class ScheduleStore: ObservableObject {
             .prefix(48)
             .map { block in
                 Reminder(id: "vaqt-block-\(block.id)-\(block.start.timeIntervalSince1970)",
-                         date: block.start, title: block.title, body: "Rejadagi vaqt bloki boshlandi.")
+                         date: block.start, title: block.title, body: "Your scheduled time block has started.")
             }
         if let focus = schedule.focus, case let .running(until) = focus.status, until > date {
             reminders.append(Reminder(id: "vaqt-focus-\(focus.id)-\(until.timeIntervalSince1970)",
-                                      date: until, title: "Fokus yakunlandi", body: focus.title))
+                                      date: until, title: "Focus complete", body: focus.title))
         }
         return reminders
     }

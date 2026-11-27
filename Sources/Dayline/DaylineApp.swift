@@ -3,13 +3,14 @@ import SwiftUI
 import UserNotifications
 
 @main
-struct VaqtApp: App {
-    @NSApplicationDelegateAdaptor private var delegate: VaqtDelegate
+struct DaylineApp: App {
+    @NSApplicationDelegateAdaptor private var delegate: DaylineDelegate
     @StateObject private var store = ScheduleStore()
 
     var body: some Scene {
         MenuBarExtra {
             PlannerView(store: store)
+                .environment(\.locale, plannerLocale)
         } label: {
             StatusLabel(store: store)
         }
@@ -17,7 +18,7 @@ struct VaqtApp: App {
     }
 }
 
-final class VaqtDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+final class DaylineDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
     }
@@ -36,13 +37,15 @@ private struct StatusLabel: View {
         if let focus = store.schedule.focus, !focus.isFinished {
             Label(clockText(focus.remaining(at: store.now)), systemImage: "timer")
                 .monospacedDigit()
-                .accessibilityLabel("Vaqt, fokus taymeri")
+                .accessibilityLabel("Dayline focus timer")
         } else {
             Image(systemName: "clock")
-                .accessibilityLabel("Vaqt")
+                .accessibilityLabel("Dayline")
         }
     }
 }
+
+let plannerLocale = Locale(identifier: "en_US")
 
 func clockText(_ time: TimeInterval) -> String {
     let seconds = Int(ceil(time))
