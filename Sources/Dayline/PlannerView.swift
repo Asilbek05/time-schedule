@@ -1,32 +1,39 @@
-import ServiceManagement
 import SwiftUI
 
-private let accent = Color(red: 0.37, green: 0.28, blue: 0.87)
-// Keep using the property wrapper on SDKs whose SwiftUI macro requires full Xcode.
-private typealias LocalState<Value> = SwiftUI.State<Value>
+let daylineAccent = Color(nsColor: NSColor(name: nil) { appearance in
+    appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        ? NSColor(srgbRed: 0.36, green: 0.83, blue: 0.69, alpha: 1)
+        : NSColor(srgbRed: 0.05, green: 0.42, blue: 0.34, alpha: 1)
+})
+
+private let mint = Color(red: 0.71, green: 0.94, blue: 0.85)
+private let ink = Color(red: 0.05, green: 0.15, blue: 0.18)
+
+// The State property wrapper also works with the standalone macOS command-line tools.
+typealias LocalState<Value> = SwiftUI.State<Value>
 
 struct PlannerView: View {
     @ObservedObject var store: ScheduleStore
     @LocalState private var chosenDay: Date?
-    @LocalState private var page = Page.planner
+    @LocalState private var page = Page.dashboard
 
     private enum Page {
-        case planner, editor(BlockDraft), settings
+        case dashboard, editor(BlockDraft), modules
     }
 
-    private var day: Date { chosenDay ?? store.now }
     private var calendar: Calendar { .current }
+    private var day: Date { chosenDay ?? store.now }
     private var isToday: Bool { calendar.isDate(day, inSameDayAs: store.now) }
 
     var body: some View {
         VStack(spacing: 0) {
             switch page {
-            case .planner:
-                planner
+            case .dashboard:
+                dashboard
             case let .editor(draft):
-                BlockEditor(store: store, draft: draft) { page = .planner }
-            case .settings:
-                PlannerSettings(store: store) { page = .planner }
+                BlockEditor(store: store, draft: draft) { page = .dashboard }
+            case .modules:
+                ModuleSettingsView(store: store) { page = .dashboard }
             }
 
             if let error = store.error {
@@ -39,184 +46,269 @@ struct PlannerView: View {
                 }
                 .font(.caption)
                 .padding(12)
-                .foregroundStyle(Color.primary)
-                .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 9))
-                .padding([.horizontal, .bottom], 16)
+                .background(.orange.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                .padding([.horizontal, .bottom], 18)
             }
         }
-        .frame(width: 368)
-        .tint(accent)
+        .frame(width: 392)
+        .tint(daylineAccent)
         .onAppear { store.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             store.refresh()
         }
     }
 
-    private var planner: some View {
-        let blocks = store.schedule.blocks(on: day)
-        return VStack(spacing: 15) {
-            HStack {
-                Image(systemName: "clock")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 28, height: 28)
-                    .background(accent, in: RoundedRectangle(cornerRadius: 8))
-                Text("Dayline").font(.system(size: 16, weight: .bold))
-                Spacer()
-                Button {
-                    page = .settings
-                } label: {
-                    Image(systemName: "gearshape").frame(width: 26, height: 26)
+    private var dashboard: some View {
+        VStack(alignment: .leading, spacing: 15) {
+            toolbar
+            if !store.schedule.preferences.enabled {
+                statusCard("Dayline is paused", icon: "pause.circle") {
+                    Button("Resume Dayline") { store.setEnabled(true) }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!store.canEdit)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
-                .help("Settings")
-                .accessibilityLabel("Settings")
-            }
-
-            Divider()
-            dayHeader
-
-            if blocks.isEmpty {
-                VStack(spacing: 6) {
-                    Image(systemName: "calendar").font(.title2).foregroundStyle(accent)
-                    Text("No time blocks").font(.system(size: 14, weight: .semibold))
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 25)
-                .background(.primary.opacity(0.035), in: RoundedRectangle(cornerRadius: 12))
             } else {
-                HStack(spacing: 10) {
-                    let completed = blocks.filter(\.isComplete).count
-                    ProgressView(value: Double(completed), total: Double(blocks.count))
-                        .accessibilityLabel("Daily progress")
-                    Text("\(completed) of \(blocks.count) complete")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize()
+                if store.schedule.isActive(.planner) {
+                    dateNavigator
+                    scheduleSection
                 }
-                ScrollView {
-                    LazyVStack(spacing: 6) {
-                        ForEach(blocks) { block in
-                            BlockRow(block: block, active: block.isActive(at: store.now)) {
-                                store.toggleCompletion(of: block)
-                            } edit: {
-                                page = .editor(BlockDraft(day: day, block: block))
-                            }
-                            .contextMenu {
-                                Button("Start Focus") { store.startFocus(for: block) }
-                                    .disabled(!store.canEdit || block.isComplete || store.schedule.focus?.isFinished == false)
-                            }
-                        }
+                if store.schedule.isActive(.focus) {
+                    FocusCard(store: store)
+                }
+                if !store.schedule.isActive(.planner), !store.schedule.isActive(.focus) {
+                    statusCard("Planner and Focus are off", icon: "square.grid.2x2") {
+                        Button("Manage Modules") { page = .modules }
+                            .buttonStyle(.bordered)
                     }
                 }
-                .defaultScrollAnchor(.top)
-                .frame(height: min(CGFloat(blocks.count) * 58 - 6, 226))
             }
+        }
+        .padding(18)
+    }
 
-            Button {
-                page = .editor(BlockDraft(day: day))
-            } label: {
-                Label("Add Time Block", systemImage: "plus")
-                    .font(.system(size: 13, weight: .semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
+    private var toolbar: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "clock")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(ink)
+                .frame(width: 32, height: 32)
+                .background(mint, in: RoundedRectangle(cornerRadius: 10))
+                .accessibilityHidden(true)
+            Text("Dayline")
+                .font(.system(size: 17, weight: .bold))
+            Spacer()
+            Button { page = .modules } label: {
+                Label("Modules", systemImage: "square.grid.2x2")
+                    .font(.system(size: 12, weight: .semibold))
             }
             .buttonStyle(.bordered)
-            .disabled(!store.canEdit)
-            .keyboardShortcut("n", modifiers: .command)
-
-            FocusCard(store: store)
-        }
-        .padding(16)
-    }
-
-    private var dayHeader: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(isToday ? "Today’s plan" : "Daily plan")
-                    .font(.system(size: 23, weight: .bold))
-                    .accessibilityAddTraits(.isHeader)
-                Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(plannerLocale)))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
-            if !isToday {
-                Button("Today") { chosenDay = nil }
-                    .buttonStyle(.borderless)
-                    .font(.caption)
-            }
-            HStack(spacing: 0) {
-                dayButton("chevron.left", label: "Previous day", offset: -1)
-                    .keyboardShortcut(.leftArrow, modifiers: .option)
-                dayButton("chevron.right", label: "Next day", offset: 1)
-                    .keyboardShortcut(.rightArrow, modifiers: .option)
-            }
-            .background(.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 8))
+            .keyboardShortcut(",", modifiers: .command)
         }
     }
 
-    private func dayButton(_ icon: String, label: String, offset: Int) -> some View {
+    private var dateNavigator: some View {
+        let start = calendar.dateInterval(of: .weekOfYear, for: day)?.start ?? calendar.startOfDay(for: day)
+        let days = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(isToday ? "Today" : "Daily plan")
+                        .font(.system(size: 27, weight: .semibold))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(plannerLocale)))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                if !isToday {
+                    Button("Today") { chosenDay = nil }
+                        .buttonStyle(.bordered)
+                        .font(.caption.weight(.semibold))
+                }
+                HStack(spacing: 0) {
+                    weekButton("chevron.left", label: "Previous week", offset: -1)
+                        .keyboardShortcut(.leftArrow, modifiers: .option)
+                    weekButton("chevron.right", label: "Next week", offset: 1)
+                        .keyboardShortcut(.rightArrow, modifiers: .option)
+                }
+                .background(.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 8))
+            }
+
+            HStack(spacing: 5) {
+                ForEach(days, id: \.self) { date in
+                    dateCell(date)
+                }
+            }
+        }
+    }
+
+    private func dateCell(_ date: Date) -> some View {
+        let selected = calendar.isDate(date, inSameDayAs: day)
+        let hasBlocks = !store.schedule.occurrences(on: date, calendar: calendar).isEmpty
+        return Button {
+            select(date)
+        } label: {
+            VStack(spacing: 3) {
+                Text(date.formatted(.dateTime.weekday(.abbreviated).locale(plannerLocale)))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(selected ? Color.white.opacity(0.85) : .secondary)
+                Text(date.formatted(.dateTime.day().locale(plannerLocale)))
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                Circle()
+                    .fill(hasBlocks ? (selected ? mint : daylineAccent) : .clear)
+                    .frame(width: 4, height: 4)
+            }
+            .foregroundStyle(selected ? .white : .primary)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(selected ? ink : Color.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 9))
+            .contentShape(RoundedRectangle(cornerRadius: 9))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(date.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(plannerLocale)))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func weekButton(_ icon: String, label: String, offset: Int) -> some View {
         Button {
-            guard let next = calendar.date(byAdding: .day, value: offset, to: day) else { return }
-            chosenDay = calendar.isDate(next, inSameDayAs: store.now) ? nil : next
+            guard let next = calendar.date(byAdding: .day, value: offset * 7, to: day) else { return }
+            select(next)
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 11, weight: .semibold))
-                .frame(width: 26, height: 27)
+                .frame(width: 27, height: 28)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .help(label)
         .accessibilityLabel(label)
     }
+
+    private func select(_ date: Date) {
+        chosenDay = calendar.isDate(date, inSameDayAs: store.now) ? nil : date
+    }
+
+    private var scheduleSection: some View {
+        let occurrences = store.schedule.occurrences(on: day)
+        let completed = occurrences.filter(\.isComplete).count
+        return VStack(alignment: .leading, spacing: 9) {
+            HStack {
+                Text("Schedule").font(.headline).accessibilityAddTraits(.isHeader)
+                if !occurrences.isEmpty {
+                    Text("\(completed)/\(occurrences.count)")
+                        .font(.caption.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityLabel("\(completed) of \(occurrences.count) blocks complete")
+                }
+                Spacer()
+                Button {
+                    page = .editor(BlockDraft(day: day))
+                } label: {
+                    Label("Add Block", systemImage: "plus")
+                        .font(.system(size: 12, weight: .semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(!store.canEdit)
+                .keyboardShortcut("n", modifiers: .command)
+            }
+            if occurrences.isEmpty {
+                Text("No blocks scheduled")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, minHeight: 62)
+                    .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+            } else {
+                ProgressView(value: Double(completed), total: Double(occurrences.count))
+                    .accessibilityLabel("Daily progress")
+                ScrollView {
+                    LazyVStack(spacing: 5) {
+                        ForEach(occurrences) { occurrence in
+                            BlockRow(occurrence: occurrence, active: occurrence.isActive(at: store.now)) {
+                                store.toggleCompletion(of: occurrence)
+                            } edit: {
+                                let block = occurrence.block
+                                page = .editor(BlockDraft(day: block.start, block: block))
+                            }
+                            .contextMenu {
+                                if store.schedule.isActive(.focus) {
+                                    Button("Start Focus") { store.startFocus(for: occurrence) }
+                                        .disabled(!store.canEdit || occurrence.isComplete || store.schedule.focus?.isFinished == false)
+                                }
+                            }
+                        }
+                    }
+                }
+                .frame(height: min(CGFloat(occurrences.count) * 53 - 5, 207))
+            }
+        }
+    }
+
+    private func statusCard<Content: View>(
+        _ title: String, icon: String, @ViewBuilder action: () -> Content
+    ) -> some View {
+        VStack(spacing: 10) {
+            Image(systemName: icon).font(.title2).foregroundStyle(daylineAccent)
+            Text(title).font(.headline)
+            action()
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 22)
+        .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 12))
+    }
 }
 
 private struct BlockRow: View {
-    let block: TimeBlock
+    let occurrence: BlockOccurrence
     let active: Bool
     let toggle: () -> Void
     let edit: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 9) {
             RoundedRectangle(cornerRadius: 2)
-                .fill(block.category.color)
-                .frame(width: 3, height: 27)
+                .fill(occurrence.category.color)
+                .frame(width: 3, height: 25)
                 .accessibilityHidden(true)
             Button(action: edit) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(block.title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .strikethrough(block.isComplete)
-                        .lineLimit(1)
-                    Text("\(timeLabel(block.start)) – \(timeLabel(block.end)) · \(block.category.name)")
+                    HStack(spacing: 5) {
+                        Text(occurrence.title)
+                            .font(.system(size: 13, weight: .semibold))
+                            .strikethrough(occurrence.isComplete)
+                            .lineLimit(1)
+                        if occurrence.block.repeatRule != .never {
+                            Image(systemName: "repeat").font(.system(size: 10, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel(occurrence.block.repeatRule.name)
+                        }
+                    }
+                    Text("\(time(occurrence.start)) – \(time(occurrence.end)) · \(occurrence.category.name)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: 52)
+                .frame(height: 48)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help("Edit time block")
+            .help("Edit block")
+
             Button(action: toggle) {
-                Image(systemName: block.isComplete ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 18))
-                    .foregroundStyle(block.isComplete ? accent : .secondary)
-                    .frame(width: 24, height: 29)
+                Image(systemName: occurrence.isComplete ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 19))
+                    .foregroundStyle(occurrence.isComplete ? daylineAccent : .secondary)
+                    .frame(width: 28, height: 32)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(block.isComplete ? "Mark \(block.title) incomplete" : "Mark \(block.title) complete")
+            .accessibilityLabel(occurrence.isComplete ? "Mark \(occurrence.title) incomplete" : "Mark \(occurrence.title) complete")
         }
         .padding(.horizontal, 10)
-        .background(active ? accent.opacity(0.12) : .primary.opacity(0.038), in: RoundedRectangle(cornerRadius: 9))
+        .background(active ? daylineAccent.opacity(0.14) : .primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 9))
     }
 
-    private func timeLabel(_ date: Date) -> String {
+    private func time(_ date: Date) -> String {
         date.formatted(.dateTime.hour().minute().locale(plannerLocale))
     }
 }
@@ -226,26 +318,25 @@ private struct FocusCard: View {
 
     var body: some View {
         let focus = store.schedule.focus
-        VStack(alignment: .leading, spacing: 9) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 7) {
-                Image(systemName: "timer").foregroundStyle(Color(red: 0.76, green: 0.71, blue: 1))
-                Text(focus?.isFinished == true ? "Focus complete" : "Focus timer")
-                    .font(.system(size: 12, weight: .semibold))
+                Image(systemName: "timer").foregroundStyle(mint)
+                Text(focus?.isFinished == true ? "Focus complete" : "Focus")
+                    .font(.system(size: 13, weight: .semibold))
                 Spacer()
                 if let focus, !focus.isFinished {
                     Button { store.clearFocus() } label: {
-                        Image(systemName: "xmark").padding(4)
+                        Image(systemName: "xmark").font(.caption.weight(.medium)).frame(width: 24, height: 24)
                     }
                     .buttonStyle(.plain)
-                    .help("End session")
-                    .accessibilityLabel("End session")
+                    .help("End focus session")
+                    .accessibilityLabel("End focus session")
                 }
             }
-            HStack(alignment: .center) {
+            HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(clockText(focus?.remaining(at: store.now) ?? Double(store.schedule.focusMinutes * 60)))
-                        .font(.system(size: 32, weight: .semibold, design: .monospaced))
-                        .monospacedDigit()
+                        .font(.system(size: 35, weight: .semibold, design: .monospaced))
                     if let focus {
                         Text(focus.title)
                             .font(.caption)
@@ -253,9 +344,9 @@ private struct FocusCard: View {
                             .lineLimit(1)
                     }
                 }
-                Spacer(minLength: 8)
+                Spacer(minLength: 4)
                 if let focus, !focus.isFinished {
-                    actionButton(focus.isPaused ? "Resume" : "Pause", icon: focus.isPaused ? "play.fill" : "pause.fill") {
+                    action(focus.isPaused ? "Resume" : "Pause", icon: focus.isPaused ? "play.fill" : "pause.fill") {
                         store.toggleFocusPause()
                     }
                 } else {
@@ -271,9 +362,7 @@ private struct FocusCard: View {
                     .fixedSize()
                     .accessibilityLabel("Focus duration")
                     .disabled(!store.canEdit)
-                    actionButton(focus == nil ? "Start" : "Start again", icon: "play.fill") {
-                        store.startFocus()
-                    }
+                    action(focus == nil ? "Start" : "Start again", icon: "play.fill") { store.startFocus() }
                 }
             }
         }
@@ -281,20 +370,20 @@ private struct FocusCard: View {
         .tint(.white)
         .padding(13)
         .background(
-            LinearGradient(colors: [Color(red: 0.175, green: 0.12, blue: 0.38), Color(red: 0.091, green: 0.063, blue: 0.20)],
+            LinearGradient(colors: [Color(red: 0.09, green: 0.23, blue: 0.23), ink],
                            startPoint: .topLeading, endPoint: .bottomTrailing),
-            in: RoundedRectangle(cornerRadius: 12)
+            in: RoundedRectangle(cornerRadius: 13)
         )
     }
 
-    private func actionButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
+    private func action(_ title: String, icon: String, perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
             Label(title, systemImage: icon)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(Color(red: 0.13, green: 0.08, blue: 0.31))
+                .foregroundStyle(ink)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
-                .background(Color(red: 0.89, green: 0.86, blue: 1), in: RoundedRectangle(cornerRadius: 7))
+                .background(mint, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .disabled(!store.canEdit)
@@ -310,7 +399,7 @@ private struct BlockEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 15) {
-            PageHeader(title: draft.original == nil ? "New Time Block" : "Edit Time Block", close: close)
+            PageHeader(title: draft.original == nil ? "New Block" : "Edit Block", close: close)
             Divider()
             Text("Title").font(.system(size: 13, weight: .semibold))
                 .padding(.bottom, -8)
@@ -329,6 +418,16 @@ private struct BlockEditor: View {
                     Text(category.name).tag(category)
                 }
             }
+            Picker("Repeat", selection: $draft.repeatRule) {
+                ForEach(BlockRepeat.allCases) { rule in
+                    Text(rule.name).tag(rule)
+                }
+            }
+            if let original = draft.original, original.repeatRule != .never {
+                Text("Changes apply to the series.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             if !draft.timeIsValid {
                 Text("End time must be after the start time on the same day.")
                     .font(.caption)
@@ -336,7 +435,7 @@ private struct BlockEditor: View {
             }
             Divider()
             if confirmDelete, let block = draft.original {
-                Text("Delete “\(block.title)”?")
+                Text(block.repeatRule == .never ? "Delete “\(block.title)”?" : "Delete the “\(block.title)” series?")
                 HStack {
                     Button("Cancel") { confirmDelete = false }
                     Spacer()
@@ -358,7 +457,7 @@ private struct BlockEditor: View {
                 }
             }
         }
-        .padding(16)
+        .padding(18)
         .onAppear { titleFocused = draft.original == nil }
     }
 
@@ -368,78 +467,23 @@ private struct BlockEditor: View {
     }
 }
 
-private struct PlannerSettings: View {
-    @ObservedObject var store: ScheduleStore
-    let close: () -> Void
-    @LocalState private var loginStatus = SMAppService.mainApp.status
-    @LocalState private var loginError: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            PageHeader(title: "Settings", close: close)
-            Divider()
-            Toggle("Reminders", isOn: Binding(
-                get: { store.schedule.reminders },
-                set: { store.setReminders($0) }
-            ))
-            .toggleStyle(.switch)
-            .disabled(!store.canEdit || store.isChangingReminders)
-            Text(store.authorization == .denied
-                 ? "Allow Dayline notifications in System Settings."
-                 : "Get notified when a time block starts or a focus session ends.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Divider()
-            Toggle("Open at login", isOn: Binding(
-                get: { loginStatus == .enabled || loginStatus == .requiresApproval },
-                set: setLogin
-            ))
-            .toggleStyle(.switch)
-            if loginStatus == .requiresApproval {
-                Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
-                    .buttonStyle(.link)
-            }
-            if let loginError {
-                Text(loginError).font(.caption).foregroundStyle(.red)
-            }
-            Divider()
-            Button("Quit Dayline") { NSApplication.shared.terminate(nil) }
-        }
-        .padding(16)
-        .onAppear { store.refresh() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            loginStatus = SMAppService.mainApp.status
-        }
-    }
-
-    private func setLogin(_ enabled: Bool) {
-        do {
-            if enabled {
-                try SMAppService.mainApp.register()
-            } else {
-                try SMAppService.mainApp.unregister()
-            }
-            loginError = nil
-        } catch {
-            loginError = "Couldn’t change this setting. Open Dayline from Applications and try again."
-        }
-        loginStatus = SMAppService.mainApp.status
-    }
-}
-
-private struct PageHeader: View {
+struct PageHeader: View {
     let title: String
     let close: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 9) {
             Button(action: close) {
-                Image(systemName: "chevron.left").frame(width: 24, height: 26)
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 12, weight: .semibold))
+                    .frame(width: 29, height: 29)
+                    .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
             }
             .buttonStyle(.plain)
             .keyboardShortcut(.escape, modifiers: [])
             .accessibilityLabel("Back")
-            Text(title).font(.system(size: 18, weight: .bold)).accessibilityAddTraits(.isHeader)
+            Text(title).font(.system(size: 19, weight: .semibold)).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
         }
     }
 }
@@ -447,10 +491,10 @@ private struct PageHeader: View {
 private extension BlockCategory {
     var color: Color {
         switch self {
-        case .work: accent
-        case .study: Color(red: 0.20, green: 0.51, blue: 0.85)
-        case .personal: Color(red: 0.14, green: 0.62, blue: 0.47)
-        case .breakTime: Color(red: 0.82, green: 0.49, blue: 0.16)
+        case .work: daylineAccent
+        case .study: Color(red: 0.24, green: 0.47, blue: 0.80)
+        case .personal: Color(red: 0.57, green: 0.36, blue: 0.75)
+        case .breakTime: Color(red: 0.80, green: 0.52, blue: 0.16)
         }
     }
 }

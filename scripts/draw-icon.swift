@@ -12,7 +12,7 @@ let silhouette = CGPath(roundedRect: tile, cornerWidth: 192, cornerHeight: 192, 
 context.saveGState()
 context.setShadow(offset: CGSize(width: 0, height: -22), blur: 40, color: NSColor.black.withAlphaComponent(0.4).cgColor)
 context.addPath(silhouette)
-context.setFillColor(red: 0.27, green: 0.18, blue: 0.75, alpha: 1)
+context.setFillColor(red: 0.23, green: 0.56, blue: 0.47, alpha: 1)
 context.fillPath()
 context.restoreGState()
 
@@ -22,14 +22,14 @@ context.clip()
 let gradient = CGGradient(
     colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
     colors: [
-        CGColor(red: 0.57, green: 0.47, blue: 1, alpha: 1),
-        CGColor(red: 0.29, green: 0.18, blue: 0.81, alpha: 1)
+        CGColor(red: 0.75, green: 0.96, blue: 0.88, alpha: 1),
+        CGColor(red: 0.35, green: 0.72, blue: 0.60, alpha: 1)
     ] as CFArray, locations: [0, 1]
 )!
 context.drawLinearGradient(gradient, start: CGPoint(x: 200, y: 900), end: CGPoint(x: 830, y: 140), options: [])
 context.restoreGState()
 
-context.setStrokeColor(red: 1, green: 1, blue: 1, alpha: 0.97)
+context.setStrokeColor(red: 0.05, green: 0.15, blue: 0.18, alpha: 1)
 context.setLineWidth(42)
 context.strokeEllipse(in: CGRect(x: 303, y: 303, width: 418, height: 418))
 context.setLineWidth(44)

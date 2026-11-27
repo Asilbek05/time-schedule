@@ -34,8 +34,11 @@ private struct StatusLabel: View {
     @ObservedObject var store: ScheduleStore
 
     var body: some View {
-        if let focus = store.schedule.focus, !focus.isFinished {
-            Label(clockText(focus.remaining(at: store.now)), systemImage: "timer")
+        if !store.schedule.preferences.enabled {
+            Image(systemName: "pause.circle")
+                .accessibilityLabel("Dayline paused")
+        } else if store.schedule.isActive(.focus), let focus = store.schedule.focus, !focus.isFinished {
+            Label(clockText(focus.remaining(at: store.now)), systemImage: focus.isPaused ? "pause.circle" : "timer")
                 .monospacedDigit()
                 .accessibilityLabel("Dayline focus timer")
         } else {
