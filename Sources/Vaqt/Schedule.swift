@@ -34,10 +34,12 @@ struct BlockDraft {
     var end: Date
     var category: BlockCategory
     let original: TimeBlock?
-    let day: Date
+    private let day: Date
+    private let calendar: Calendar
 
     init(day: Date, block: TimeBlock? = nil, now: Date = .now, calendar: Calendar = .current) {
         self.day = day
+        self.calendar = calendar
         original = block
         title = block?.title ?? ""
         category = block?.category ?? .work
@@ -56,12 +58,19 @@ struct BlockDraft {
     }
 
     var timeIsValid: Bool {
-        end > start
+        end > start && calendar.isDate(start, inSameDayAs: day) && calendar.isDate(end, inSameDayAs: day)
+    }
+
+    private var cleanTitle: String {
+        title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var isValid: Bool {
+        timeIsValid && !cleanTitle.isEmpty && !cleanTitle.contains(where: \.isNewline)
     }
 
     func makeBlock() -> TimeBlock? {
-        let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleanTitle.isEmpty, timeIsValid, !cleanTitle.contains(where: \.isNewline) else { return nil }
+        guard isValid else { return nil }
         return TimeBlock(
             id: original?.id ?? UUID(), title: cleanTitle, start: start, end: end,
             category: category, isComplete: original?.isComplete ?? false
