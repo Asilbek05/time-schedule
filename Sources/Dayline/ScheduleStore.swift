@@ -38,8 +38,11 @@ final class ScheduleStore: ObservableObject {
     }
 
     @discardableResult
-    func save(_ block: TimeBlock) -> Bool {
-        updateSchedule { schedule in
+    func save(_ draft: BlockDraft, image: PendingTaskImage?) -> Bool {
+        let current = schedule.blocks.first { $0.id == draft.original?.id }
+        guard draft.original == nil || current != nil, let block = draft.makeBlock(updating: current),
+              image == nil || image?.attachment == block.attachment else { return false }
+        return updateSchedule(adding: image, removing: current?.attachment) { schedule in
             if let index = schedule.blocks.firstIndex(where: { $0.id == block.id }) {
                 schedule.blocks[index] = block
             } else {
@@ -48,16 +51,21 @@ final class ScheduleStore: ObservableObject {
         }
     }
 
-    func toggleCompletion(of occurrence: BlockOccurrence) {
+    func setStatus(_ status: TaskStatus, for occurrence: BlockOccurrence) {
         updateSchedule { schedule in
             guard let index = schedule.blocks.firstIndex(where: { $0.id == occurrence.id }) else { return }
-            schedule.blocks[index].toggleCompletion(on: occurrence.start, calendar: .current)
+            schedule.blocks[index].setStatus(status, on: occurrence.start, calendar: .current)
         }
     }
 
     @discardableResult
     func delete(_ block: TimeBlock) -> Bool {
-        updateSchedule { $0.blocks.removeAll { $0.id == block.id } }
+        let attachment = schedule.blocks.first { $0.id == block.id }?.attachment
+        return updateSchedule(removing: attachment) { $0.blocks.removeAll { $0.id == block.id } }
+    }
+
+    func attachmentURL(for attachment: TaskAttachment) -> URL? {
+        file?.attachmentURL(for: attachment)
     }
 
     func startFocus(for block: BlockOccurrence? = nil) {
@@ -130,12 +138,15 @@ final class ScheduleStore: ObservableObject {
     }
 
     @discardableResult
-    private func updateSchedule(_ change: (inout Schedule) -> Void) -> Bool {
+    private func updateSchedule(
+        adding image: PendingTaskImage? = nil, removing previous: TaskAttachment? = nil,
+        _ change: (inout Schedule) -> Void
+    ) -> Bool {
         guard let file else { return false }
         var updated = schedule
         change(&updated)
         do {
-            try file.save(updated)
+            try file.save(updated, adding: image, removing: previous)
         } catch {
             self.error = "Couldn’t save changes. Check your disk space and try again."
             return false

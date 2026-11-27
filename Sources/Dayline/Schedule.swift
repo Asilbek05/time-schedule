@@ -29,6 +29,30 @@ enum BlockRepeat: String, CaseIterable, Codable, Identifiable {
     }
 }
 
+enum TaskStatus: String, CaseIterable, Codable, Identifiable {
+    case todo, inProgress, done
+
+    var id: Self { self }
+
+    var name: String {
+        switch self {
+        case .todo: "To Do"
+        case .inProgress: "In Progress"
+        case .done: "Done"
+        }
+    }
+}
+
+struct TaskAttachment: Codable, Equatable {
+    let id: UUID
+    let name: String
+}
+
+struct PendingTaskImage: Equatable {
+    let attachment: TaskAttachment
+    let data: Data
+}
+
 struct TimeBlock: Identifiable, Codable, Equatable {
     let id: UUID
     var title: String
@@ -38,15 +62,20 @@ struct TimeBlock: Identifiable, Codable, Equatable {
     var isComplete: Bool
     var recurrence: BlockRepeat?
     var completedDays: Set<String>?
+    var notes: String?
+    var attachment: TaskAttachment?
+    var statusOverride: TaskStatus?
+    var occurrenceStatuses: [String: TaskStatus]?
 
     var repeatRule: BlockRepeat { recurrence ?? .never }
+    var status: TaskStatus { statusOverride ?? (isComplete ? .done : .todo) }
 
     func occurrence(on day: Date, calendar: Calendar) -> BlockOccurrence? {
         let selectedDay = calendar.startOfDay(for: day)
         let firstDay = calendar.startOfDay(for: start)
         guard selectedDay >= firstDay else { return nil }
         if selectedDay == firstDay {
-            return BlockOccurrence(block: self, start: start, end: end, isComplete: isComplete)
+            return BlockOccurrence(block: self, start: start, end: end, status: status)
         }
 
         switch repeatRule {
@@ -61,20 +90,38 @@ struct TimeBlock: Identifiable, Codable, Equatable {
             bySettingHour: components.hour ?? 0, minute: components.minute ?? 0,
             second: components.second ?? 0, of: day
         ), calendar.isDate(time, inSameDayAs: day) else { return nil }
+        let key = dayKey(for: day, calendar: calendar)
+        let occurrenceStatus = occurrenceStatuses?[key] ?? (completedDays?.contains(key) == true ? .done : .todo)
         return BlockOccurrence(
             block: self, start: time, end: time.addingTimeInterval(end.timeIntervalSince(start)),
-            isComplete: completedDays?.contains(dayKey(for: day, calendar: calendar)) == true
+            status: occurrenceStatus
         )
     }
 
     mutating func toggleCompletion(on day: Date, calendar: Calendar) {
+        guard let occurrence = occurrence(on: day, calendar: calendar) else { return }
+        setStatus(occurrence.isComplete ? .todo : .done, on: day, calendar: calendar)
+    }
+
+    mutating func setStatus(_ status: TaskStatus, on day: Date, calendar: Calendar) {
         if calendar.isDate(day, inSameDayAs: start) {
-            isComplete.toggle()
+            isComplete = status == .done
+            statusOverride = status == .inProgress ? status : nil
         } else {
-            var days = completedDays ?? []
+            guard occurrence(on: day, calendar: calendar) != nil else { return }
             let key = dayKey(for: day, calendar: calendar)
-            if days.remove(key) == nil { days.insert(key) }
-            completedDays = days
+            if status == .done {
+                if completedDays == nil { completedDays = [] }
+                completedDays?.insert(key)
+            } else {
+                completedDays?.remove(key)
+            }
+            if status == .inProgress {
+                if occurrenceStatuses == nil { occurrenceStatuses = [:] }
+                occurrenceStatuses?[key] = status
+            } else {
+                occurrenceStatuses?.removeValue(forKey: key)
+            }
         }
     }
 
@@ -88,11 +135,12 @@ struct BlockOccurrence: Identifiable, Equatable {
     let block: TimeBlock
     let start: Date
     let end: Date
-    let isComplete: Bool
+    let status: TaskStatus
 
     var id: UUID { block.id }
     var title: String { block.title }
     var category: BlockCategory { block.category }
+    var isComplete: Bool { status == .done }
 
     func isActive(at date: Date) -> Bool {
         !isComplete && start <= date && date < end
@@ -105,17 +153,29 @@ struct BlockDraft {
     var end: Date
     var category: BlockCategory
     var repeatRule: BlockRepeat
+    var notes: String
+    var attachment: TaskAttachment?
+    var status: TaskStatus
     let original: TimeBlock?
-    private let day: Date
+    private(set) var day: Date
+    let occurrenceDay: Date?
+    private let initialStatus: TaskStatus
     private let calendar: Calendar
 
-    init(day: Date, block: TimeBlock? = nil, now: Date = .now, calendar: Calendar = .current) {
-        self.day = day
+    init(day: Date, block: TimeBlock? = nil, occurrence: BlockOccurrence? = nil, now: Date = .now, calendar: Calendar = .current) {
+        let block = occurrence?.block ?? block
+        self.day = calendar.startOfDay(for: block?.start ?? day)
         self.calendar = calendar
         original = block
+        occurrenceDay = occurrence.map { calendar.startOfDay(for: $0.start) }
         title = block?.title ?? ""
         category = block?.category ?? .work
         repeatRule = block?.repeatRule ?? .never
+        notes = block?.notes ?? ""
+        attachment = block?.attachment
+        let startingStatus = occurrence?.status ?? block?.status ?? .todo
+        status = startingStatus
+        initialStatus = startingStatus
 
         if let block {
             start = block.start
@@ -130,6 +190,16 @@ struct BlockDraft {
         }
     }
 
+    mutating func move(to newDay: Date) {
+        func adjusted(_ date: Date) -> Date {
+            let clock = calendar.dateComponents([.hour, .minute], from: date)
+            return calendar.date(bySettingHour: clock.hour ?? 0, minute: clock.minute ?? 0, second: 0, of: newDay) ?? newDay
+        }
+        start = adjusted(start)
+        end = adjusted(end)
+        day = calendar.startOfDay(for: newDay)
+    }
+
     var timeIsValid: Bool {
         end > start && calendar.isDate(start, inSameDayAs: day) && calendar.isDate(end, inSameDayAs: day)
     }
@@ -142,14 +212,31 @@ struct BlockDraft {
         timeIsValid && !cleanTitle.isEmpty && !cleanTitle.contains(where: \.isNewline)
     }
 
-    func makeBlock() -> TimeBlock? {
+    func makeBlock(updating current: TimeBlock? = nil) -> TimeBlock? {
         guard isValid else { return nil }
-        return TimeBlock(
-            id: original?.id ?? UUID(), title: cleanTitle, start: start, end: end,
-            category: category, isComplete: original?.isComplete ?? false,
+        let baseline = current ?? original
+        let cleanNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
+        var updated = TimeBlock(
+            id: baseline?.id ?? UUID(), title: cleanTitle, start: start, end: end,
+            category: category, isComplete: baseline?.isComplete ?? false,
             recurrence: repeatRule == .never ? nil : repeatRule,
-            completedDays: repeatRule == .never ? nil : original?.completedDays
+            completedDays: repeatRule == .never ? nil : baseline?.completedDays,
+            notes: cleanNotes.isEmpty ? nil : cleanNotes, attachment: attachment,
+            statusOverride: baseline?.statusOverride,
+            occurrenceStatuses: repeatRule == .never ? nil : baseline?.occurrenceStatuses
         )
+        if baseline == nil || status != initialStatus {
+            let targetDay: Date
+            if let occurrenceDay, let baseline,
+               !calendar.isDate(occurrenceDay, inSameDayAs: baseline.start),
+               updated.occurrence(on: occurrenceDay, calendar: calendar) != nil {
+                targetDay = occurrenceDay
+            } else {
+                targetDay = start
+            }
+            updated.setStatus(status, on: targetDay, calendar: calendar)
+        }
+        return updated
     }
 }
 
@@ -316,5 +403,34 @@ struct ScheduleFile {
         let data = try JSONEncoder().encode(schedule)
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try data.write(to: url, options: .atomic)
+    }
+
+    func attachmentURL(for attachment: TaskAttachment) -> URL {
+        url.deletingLastPathComponent()
+            .appendingPathComponent("Attachments", isDirectory: true)
+            .appendingPathComponent(attachment.id.uuidString)
+            .appendingPathExtension("png")
+    }
+
+    func save(_ schedule: Schedule, adding image: PendingTaskImage?, removing previous: TaskAttachment?) throws {
+        if let image {
+            let destination = attachmentURL(for: image.attachment)
+            try FileManager.default.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+            guard !FileManager.default.fileExists(atPath: destination.path) else {
+                throw CocoaError(.fileWriteFileExists)
+            }
+            do {
+                try image.data.write(to: destination, options: .atomic)
+                try save(schedule)
+            } catch {
+                try? FileManager.default.removeItem(at: destination)
+                throw error
+            }
+        } else {
+            try save(schedule)
+        }
+        if let previous, !schedule.blocks.contains(where: { $0.attachment?.id == previous.id }) {
+            try? FileManager.default.removeItem(at: attachmentURL(for: previous))
+        }
     }
 }
