@@ -218,8 +218,16 @@ struct PlannerView: View {
                     .frame(maxWidth: .infinity, minHeight: 62)
                     .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
             } else {
-                ProgressView(value: Double(completed), total: Double(occurrences.count))
-                    .accessibilityLabel("Daily progress")
+                GeometryReader { geometry in
+                    Capsule()
+                        .fill(.primary.opacity(0.08))
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(daylineAccent)
+                                .frame(width: geometry.size.width * CGFloat(completed) / CGFloat(occurrences.count))
+                        }
+                }
+                .frame(height: 4)
+                .accessibilityHidden(true)
                 ScrollView {
                     LazyVStack(spacing: 5) {
                         ForEach(occurrences) { occurrence in

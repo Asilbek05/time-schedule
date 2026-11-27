@@ -23,7 +23,7 @@ struct ModuleSettingsView: View {
                     Text("Dayline").font(.headline)
                 }
             }
-            .toggleStyle(.switch)
+            .toggleStyle(ModuleSwitchStyle())
             .padding(10)
             .background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 11))
             .disabled(!store.canEdit)
@@ -61,7 +61,7 @@ struct ModuleSettingsView: View {
                 get: { loginStatus == .enabled || loginStatus == .requiresApproval },
                 set: setLogin
             ))
-            .toggleStyle(.switch)
+            .toggleStyle(ModuleSwitchStyle())
             if loginStatus == .requiresApproval {
                 Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
                     .buttonStyle(.link)
@@ -96,7 +96,7 @@ struct ModuleSettingsView: View {
             }
             .padding(.vertical, 8)
         }
-        .toggleStyle(.switch)
+        .toggleStyle(ModuleSwitchStyle())
         .disabled(!store.canEdit || (module == .reminders && store.isChangingReminders))
     }
 
@@ -112,5 +112,37 @@ struct ModuleSettingsView: View {
             loginError = "Couldn’t change this setting. Open Dayline from Applications and try again."
         }
         loginStatus = SMAppService.mainApp.status
+    }
+}
+
+private struct ModuleSwitchStyle: ToggleStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(spacing: 12) {
+                configuration.label
+                Spacer(minLength: 6)
+                Capsule()
+                    .fill(configuration.isOn ? daylineAccent : Color.primary.opacity(0.22))
+                    .frame(width: 34, height: 19)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle()
+                            .fill(.white)
+                            .frame(width: 13, height: 13)
+                            .padding(3)
+                    }
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(isEnabled ? 1 : 0.55)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+                .toggleStyle(.switch)
+        }
     }
 }
