@@ -43,7 +43,7 @@ private struct StatusLabel: View {
                 .monospacedDigit()
                 .accessibilityLabel("Dayline focus timer")
         } else {
-            Image(systemName: "clock")
+            Image(nsImage: DaylineMark.menuBarImage)
                 .accessibilityLabel("Dayline")
         }
     }

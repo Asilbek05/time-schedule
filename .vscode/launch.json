@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:time-schedule}",
+            "name": "Debug Dayline",
+            "target": "Dayline",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Dayline"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:time-schedule}",
+            "name": "Release Dayline",
+            "target": "Dayline",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Dayline"
+        }
+    ]
+}

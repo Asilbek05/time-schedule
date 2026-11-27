@@ -6,9 +6,6 @@ let daylineAccent = Color(nsColor: NSColor(name: nil) { appearance in
         : NSColor(srgbRed: 0.06, green: 0.39, blue: 0.34, alpha: 1)
 })
 
-private let mint = Color(red: 0.69, green: 0.95, blue: 0.86)
-private let ink = Color(red: 0.05, green: 0.16, blue: 0.20)
-
 // The State property wrapper also works with the standalone macOS command-line tools.
 typealias LocalState<Value> = SwiftUI.State<Value>
 
@@ -83,16 +80,8 @@ struct PlannerView: View {
 
     private var toolbar: some View {
         HStack(spacing: 10) {
-            Image(systemName: "clock")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(ink)
-                .frame(width: 32, height: 32)
-                .background(
-                    LinearGradient(colors: [.white, mint], startPoint: .topLeading, endPoint: .bottomTrailing),
-                    in: RoundedRectangle(cornerRadius: 10)
-                )
-                .accessibilityHidden(true)
-            Text("Dayline").font(.system(size: 16, weight: .semibold))
+            DaylineLogo(size: 32)
+            Text("Dayline").font(.system(size: 16, weight: .semibold)).tracking(-0.2)
             Spacer()
             Button { showModules = true } label: {
                 Label("Modules", systemImage: "square.grid.2x2")
