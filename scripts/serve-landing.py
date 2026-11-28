@@ -9,6 +9,8 @@ class LandingHandler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
         ".dmg": "application/x-apple-diskimage",
+        ".sh": "text/plain; charset=utf-8",
+        ".sha256": "text/plain; charset=utf-8",
     }
 
     def end_headers(self):

@@ -24,6 +24,40 @@ if ("IntersectionObserver" in window) {
   reveals.forEach((el) => el.classList.add("is-in"));
 }
 
+/* ---------- Terminal install command ---------- */
+const commandText = document.getElementById("install-command-text");
+const copyButton = document.getElementById("copy-install");
+if (commandText && /^https?:$/.test(window.location.protocol)) {
+  const origin = window.location.origin;
+  commandText.textContent = `curl -fsSL ${origin}/install.sh | bash -s ${origin}`;
+}
+if (copyButton && commandText) {
+  const label = copyButton.querySelector("span");
+  const glyph = copyButton.querySelector("use");
+  let resetTimer = 0;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(commandText.textContent);
+      label.textContent = "Copied";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(commandText);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = "Press ⌘C";
+    }
+    copyButton.classList.add("is-done");
+    glyph.setAttribute("href", "#i-check-line");
+    window.clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(() => {
+      label.textContent = "Copy";
+      copyButton.classList.remove("is-done");
+      glyph.setAttribute("href", "#i-copy");
+    }, 2000);
+  });
+}
+
 if (window.location.protocol === "file:") {
   document.querySelectorAll("[data-local-note]").forEach((note) => { note.hidden = false; });
 }

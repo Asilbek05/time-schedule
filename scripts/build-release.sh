@@ -58,5 +58,6 @@ rm -rf "$release/Dayline.app"
 mv "$app" "$release/Dayline.app"
 mv -f "$work/Dayline.dmg" "$release/Dayline.dmg"
 cp "$release/Dayline.dmg" "$root/landing/Dayline.dmg"
+(cd "$root/landing" && shasum -a 256 Dayline.dmg > Dayline.dmg.sha256)
 cp "$work/AppIcon.iconset/icon_256x256@2x.png" "$root/landing/assets/icon.png"
 printf 'DMG: %s\n' "$release/Dayline.dmg"
