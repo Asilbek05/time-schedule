@@ -14,14 +14,14 @@ final class TaskEditorController: NSObject, NSWindowDelegate, ObservableObject {
             return
         }
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 672, height: 536),
+            contentRect: NSRect(x: 0, y: 0, width: 700, height: 590),
             styleMask: [.titled, .closable, .resizable, .fullSizeContentView], backing: .buffered, defer: false
         )
         window.title = draft.original == nil ? "New Task" : "Edit Task"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
-        window.contentMinSize = NSSize(width: 620, height: 440)
+        window.contentMinSize = NSSize(width: 640, height: 480)
         window.delegate = self
         let session = TaskEditorSession(draft: draft, store: store)
         session.window = window

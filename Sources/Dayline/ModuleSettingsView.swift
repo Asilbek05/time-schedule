@@ -8,74 +8,110 @@ struct ModuleSettingsView: View {
     @LocalState private var loginError: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             PageHeader(title: "Modules", close: close)
+
             Toggle(isOn: Binding(
                 get: { store.schedule.preferences.enabled },
                 set: { store.setEnabled($0) }
             )) {
-                HStack(spacing: 9) {
-                    Image(systemName: "power")
-                        .font(.system(size: 15, weight: .semibold))
-                        .frame(width: 29, height: 29)
-                        .foregroundStyle(daylineAccent)
-                        .background(daylineAccent.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
-                    Text("Dayline").font(.headline)
+                HStack(spacing: 11) {
+                    DaylineLogo(size: 36)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Dayline").font(.system(size: 14, weight: .semibold))
+                        Text(store.schedule.preferences.enabled ? "Running in your menu bar" : "Paused")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
             .toggleStyle(ModuleSwitchStyle())
-            .padding(10)
-            .glassPanel(cornerRadius: 12)
+            .padding(12)
+            .glassPanel(cornerRadius: 14)
             .disabled(!store.canEdit)
 
             VStack(spacing: 0) {
                 module(.planner, title: "Planner", icon: "calendar", summary: "Weekly view and tasks")
-                Divider().padding(.leading, 37)
+                Divider().padding(.leading, 50)
                 module(.focus, title: "Focus", icon: "timer", summary: "Countdown in the menu bar")
-                Divider().padding(.leading, 37)
-                module(.reminders, title: "Reminders", icon: "bell", summary: "Time block and focus alerts")
+                Divider().padding(.leading, 50)
+                module(.reminders, title: "Reminders", icon: "bell.fill", summary: "Time block and focus alerts")
                 if store.schedule.reminders {
-                    Picker("Remind me", selection: Binding(
-                        get: { store.schedule.preferences.reminderLead },
-                        set: { store.setReminderLead($0) }
-                    )) {
-                        ForEach(ReminderLead.allCases) { lead in
-                            Text(lead.name).tag(lead)
+                    HStack {
+                        Text("Remind me").font(.subheadline)
+                        Spacer()
+                        Picker("Remind me", selection: Binding(
+                            get: { store.schedule.preferences.reminderLead },
+                            set: { store.setReminderLead($0) }
+                        )) {
+                            ForEach(ReminderLead.allCases) { lead in
+                                Text(lead.name).tag(lead)
+                            }
                         }
+                        .labelsHidden()
+                        .fixedSize()
                     }
-                    .padding(.top, 5)
-                    .padding(.bottom, 9)
-                    .padding(.leading, 37)
+                    .padding(.leading, 50)
+                    .padding(.trailing, 12)
+                    .padding(.bottom, 10)
                     .disabled(!store.schedule.isEnabled(.planner) || !store.canEdit)
                 }
             }
+            .glassPanel(cornerRadius: 14)
+            .sectionCaption("Modules")
 
             if store.authorization == .denied {
-                Text("Allow Dayline notifications in System Settings.")
+                Label("Allow Dayline notifications in System Settings.", systemImage: "bell.slash")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            Divider()
-            Toggle("Open at login", isOn: Binding(
-                get: { loginStatus == .enabled || loginStatus == .requiresApproval },
-                set: setLogin
-            ))
-            .toggleStyle(ModuleSwitchStyle())
-            if loginStatus == .requiresApproval {
-                Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
-                    .buttonStyle(.link)
+            VStack(alignment: .leading, spacing: 0) {
+                Toggle(isOn: Binding(
+                    get: { loginStatus == .enabled || loginStatus == .requiresApproval },
+                    set: setLogin
+                )) {
+                    HStack(spacing: 11) {
+                        IconTile(symbol: "power", color: .secondary, size: 28)
+                        Text("Open at login").font(.subheadline.weight(.semibold))
+                    }
+                }
+                .toggleStyle(ModuleSwitchStyle())
+                .padding(.horizontal, 11)
+                .padding(.vertical, 9)
+                if loginStatus == .requiresApproval {
+                    Button("Open Login Items") { SMAppService.openSystemSettingsLoginItems() }
+                        .buttonStyle(.link)
+                        .font(.caption)
+                        .padding(.leading, 50)
+                        .padding(.bottom, 9)
+                }
             }
+            .glassPanel(cornerRadius: 14)
+            .sectionCaption("General")
+
             if let loginError {
                 Text(loginError).font(.caption).foregroundStyle(.red)
             }
-            Button("Quit Dayline") { NSApplication.shared.terminate(nil) }
-                .buttonStyle(.bordered)
+
+            HStack {
+                Text(versionText).font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Quit Dayline") { NSApplication.shared.terminate(nil) }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .keyboardShortcut("q", modifiers: .command)
+            }
         }
-        .padding(18)
+        .padding(16)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             loginStatus = SMAppService.mainApp.status
         }
+    }
+
+    private var versionText: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+        return version.map { "Dayline \($0)" } ?? "Dayline"
     }
 
     private func module(_ module: DaylineModule, title: String, icon: String, summary: String) -> some View {
@@ -83,20 +119,17 @@ struct ModuleSettingsView: View {
             get: { store.schedule.isEnabled(module) },
             set: { store.setModule(module, enabled: $0) }
         )) {
-            HStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(daylineAccent)
-                    .frame(width: 27)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 11) {
+                IconTile(symbol: icon, size: 28)
+                VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.subheadline.weight(.semibold))
                     Text(summary).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 9)
         }
         .toggleStyle(ModuleSwitchStyle())
+        .padding(.horizontal, 11)
         .disabled(!store.canEdit || (module == .reminders && store.isChangingReminders))
     }
 
@@ -132,8 +165,10 @@ private struct ModuleSwitchStyle: ToggleStyle {
                         Circle()
                             .fill(.white)
                             .frame(width: 13, height: 13)
+                            .shadow(color: .black.opacity(0.2), radius: 1, y: 0.5)
                             .padding(3)
                     }
+                    .animation(.snappy(duration: 0.2), value: configuration.isOn)
                     .accessibilityHidden(true)
             }
             .contentShape(Rectangle())

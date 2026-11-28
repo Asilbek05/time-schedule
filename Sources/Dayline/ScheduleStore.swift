@@ -16,7 +16,8 @@ final class ScheduleStore: ObservableObject {
     private var focusTimer: Timer?
     private var notificationTask: Task<Void, Never>?
     private var needsNotificationSync = false
-    private let center = UNUserNotificationCenter.current()
+    private var isPreview = false
+    private lazy var center = UNUserNotificationCenter.current()
 
     init() {
         do {
@@ -35,6 +36,13 @@ final class ScheduleStore: ObservableObject {
             if store.schedule.isActive(.reminders) { store.syncNotifications() }
         }
         syncNotifications()
+    }
+
+    /// An in-memory store for previews. It never touches the disk or schedules notifications.
+    init(previewing schedule: Schedule, now: Date) {
+        self.schedule = schedule
+        self.now = now
+        isPreview = true
     }
 
     @discardableResult
@@ -198,6 +206,7 @@ final class ScheduleStore: ObservableObject {
     }
 
     private func syncNotifications() {
+        guard !isPreview else { return }
         guard canEdit else { return }
         needsNotificationSync = true
         guard notificationTask == nil else { return }
